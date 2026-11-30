@@ -204,6 +204,7 @@ const sendToBackend = (eventName, payload = {}) => {
   if (!runtime.config?.enabled || !hasAnalyticsConsent()) return;
   void fetch(`${API_BASE_URL}/tracking/events`, {
     method: "POST",
+    credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       eventName,

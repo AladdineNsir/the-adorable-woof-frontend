@@ -60,7 +60,7 @@ export default function QrCodePage() {
 
   return (
     <section>
-      <AdminPageHeader title="Code QR" description="Code QR statique pour votre site web." />
+      <AdminPageHeader title="Code QR" description="" />
 
       <div className="mt-6 max-w-4xl border border-[#E7DED2] bg-white p-5 shadow-sm sm:p-6">
         <div className="grid gap-7 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] sm:items-center">

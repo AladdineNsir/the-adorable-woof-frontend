@@ -67,15 +67,15 @@ export default function CookieConsent() {
       <div className="mx-auto max-w-3xl rounded-xl border border-[#E7DED2] bg-[#FFFDF9] p-4 shadow-[0_12px_40px_rgba(27,24,20,0.16)] sm:p-5">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="max-w-lg">
-            <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#C96A26]">
-              The aDoraBle Woof Co.
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#C96A26]">
+              {/* The aDoraBle Woof Co. */}
+              Votre confidentialité
             </p>
-            <h1 className="mt-1 font-premium text-lg font-semibold text-[#241A14]">
+            {/* <h1 className="mt-1 font-premium text-lg font-semibold text-[#241A14]">
               Votre confidentialité compte
-            </h1>
+            </h1> */}
             <p className="mt-1 text-xs leading-5 text-[#665B51]">
-              Les cookies essentiels assurent le fonctionnement du site. Les cookies facultatifs nécessitent votre accord.
-            </p>
+Les cookies essentiels assurent le bon fonctionnement de notre site. Vous pouvez gérer vos préférences en matière de cookies à tout moment.            </p>
           </div>
 
           {!customizing && (

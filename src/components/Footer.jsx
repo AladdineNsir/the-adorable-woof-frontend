@@ -35,13 +35,13 @@ export default function Footer() {
             ))}
           </div>
 
-          <button
+          {/* <button
             type="button"
             onClick={openCookieSettings}
             className="text-[11px] font-medium text-white/65 underline decoration-white/30 underline-offset-4 transition hover:text-white"
           >
             Paramètres des cookies
-          </button>
+          </button> */}
 
           {/* Made in Tunisia */}
           <div className="flex-1 text-center md:text-right">

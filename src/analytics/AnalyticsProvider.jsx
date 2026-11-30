@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { API_BASE_URL } from "../config/api";
+import { useAuth } from "../context/AuthContext";
 import {
   captureAttribution,
   configureAnalytics,
@@ -11,9 +12,10 @@ import {
 
 export default function AnalyticsProvider({ children }) {
   const location = useLocation();
+  const { user } = useAuth();
   const [consent, setConsent] = useState(getStoredConsent());
   const [configLoaded, setConfigLoaded] = useState(false);
-  const isAdmin = location.pathname.startsWith("/admin");
+  const isAdmin = user?.role === "admin" || location.pathname.startsWith("/admin");
 
   useEffect(() => {
     const loadConfig = async () => {
@@ -34,8 +36,8 @@ export default function AnalyticsProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    if (consent?.analytics) captureAttribution();
-  }, [consent?.analytics]);
+    if (!isAdmin && consent?.analytics) captureAttribution();
+  }, [consent?.analytics, isAdmin]);
 
   useEffect(() => {
     if (isAdmin || !configLoaded || (!consent?.analytics && !consent?.marketing)) return;
