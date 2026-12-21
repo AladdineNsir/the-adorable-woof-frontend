@@ -123,12 +123,12 @@ export default function Home({ introActive = false }) {
             <div className="mb-4 inline-flex items-center gap-2">
               <span className="h-px w-8 bg-velora-gold" />
               <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-velora-gold sm:text-xs">
-                Une nouvelle marque tunisienne
+                UNE NOUVELLE VISION TUNISIENNE DES ACCESSOIRES ANIMALIERS
               </span>
             </div>
 
             <h1 className="font-premium text-3xl font-bold leading-[1.05] sm:text-4xl md:text-5xl lg:text-6xl">
-              Qualité <span className="font-normal italic text-velora-gold">premium</span>
+              Beyond <span className="font-normal not-italic text-velora-gold">the Walk</span>
             </h1>
 
             <p className="mt-5 max-w-md text-sm leading-7 text-velora-textGray sm:text-base">

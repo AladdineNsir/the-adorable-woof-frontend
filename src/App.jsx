@@ -1,6 +1,6 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useLayoutEffect, useState } from "react";
 
-import { Routes, Route, Outlet, useParams } from "react-router-dom";
+import { Routes, Route, Outlet, useLocation, useParams } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { CartProvider } from "./context/CartContext";
@@ -21,10 +21,21 @@ import AnalyticsProvider from "./analytics/AnalyticsProvider";
 import WhatsAppButton from "./components/WhatsAppButton";
 import { loadRoute } from "./config/routePreloads";
 import { PageSkeleton } from "./components/LoadingSkeleton";
-import IntroOverlay from "./components/IntroOverlay";
+import IntroAnimation from "./components/IntroAnimation";
 import Home from "./pages/Home";
 
 /* ================= WEBSITE ================= */
+
+const INTRO_SESSION_KEY = "velora-home-intro-played";
+
+function shouldPlayHomeIntro(pathname) {
+  return (
+    typeof window !== "undefined" &&
+    pathname === "/" &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+    window.sessionStorage.getItem(INTRO_SESSION_KEY) !== "true"
+  );
+}
 
 // const Home = lazy(() => loadRoute("/") || import("./pages/Home"));
 // const About = lazy(() => loadRoute("/about") || import("./pages/About"));
@@ -119,13 +130,9 @@ function LegacyProductRedirect() {
   return <Navigate to={`/produit/${id}`} replace />;
 }
 
-function WebsiteLayout({ introActive = false, logoAnimationStarted }) {
-
+function WebsiteLayout({ logoAnimationStarted }) {
   return (
-    <div
-      className="transition-opacity duration-700 ease-out"
-      style={{ opacity: introActive ? 0.9 : 1 }}
-    >
+    <div>
       <SEO />
       <Navbar logoAnimationStarted={logoAnimationStarted} />
 
@@ -152,7 +159,6 @@ function AppRoutes({ introActive, logoAnimationStarted }) {
       <Route
         element={
           <WebsiteLayout
-            introActive={introActive}
             logoAnimationStarted={logoAnimationStarted}
           />
         }
@@ -348,88 +354,73 @@ function AppRoutes({ introActive, logoAnimationStarted }) {
 }
 
 export default function App() {
-  const [introVisible, setIntroVisible] = useState(() => {
-    if (typeof window === "undefined" || window.location.pathname !== "/") {
-      return false;
-    }
-
-    return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  });
-  const [introExiting, setIntroExiting] = useState(false);
+  const location = useLocation();
+  const [introVisible, setIntroVisible] = useState(() =>
+    shouldPlayHomeIntro(window.location.pathname)
+  );
   const [logoAnimationStarted, setLogoAnimationStarted] = useState(
-    () =>
-      typeof window === "undefined" ||
-      window.location.pathname !== "/" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    () => !shouldPlayHomeIntro(window.location.pathname)
   );
 
-  const finishIntro = useCallback(() => {
-    if (introVisible && !introExiting) {
-      setLogoAnimationStarted(true);
-      setIntroExiting(true);
+  useLayoutEffect(() => {
+    if (location.pathname === "/" && shouldPlayHomeIntro(location.pathname)) {
+      setIntroVisible(true);
     }
-  }, [introVisible, introExiting]);
+  }, [location.pathname]);
 
-  useEffect(() => {
-    if (!introExiting) return undefined;
-
-    const timeoutId = window.setTimeout(() => {
-      setIntroVisible(false);
-    }, 700);
-
-    return () => window.clearTimeout(timeoutId);
-  }, [introExiting]);
+  const finishIntro = useCallback(() => {
+    setIntroVisible(false);
+    setLogoAnimationStarted(true);
+  }, []);
 
   return (
     <AnalyticsProvider>
       <QueryClientProvider client={queryClient}>
         <CartProvider>
-          <div className="min-h-screen flex flex-col bg-velora-cream">
+          <>
+            <div id="site-shell" className="min-h-screen flex flex-col bg-velora-cream">
+              <ScrollToTop />
 
-            <ScrollToTop />
+              <AppRoutes
+                introActive={introVisible}
+                logoAnimationStarted={logoAnimationStarted}
+              />
 
-            {introVisible && (
-              <IntroOverlay exiting={introExiting} onFinish={finishIntro} />
-            )}
+              <CookieConsent />
 
-            <AppRoutes
-              introActive={introVisible && !introExiting}
-              logoAnimationStarted={logoAnimationStarted}
-            />
+              <Toaster
+                position="bottom-left"
+                toastOptions={{
+                  duration: 3000,
+                  style: {
+                    background: "#FFFFFF",
+                    color: "#111111",
+                    border: "1px solid #E7DED2",
+                    borderRadius: "4px",
+                    padding: "18px 20px",
+                    fontSize: "14px",
+                    fontWeight: "500",
+                    boxShadow: "0 18px 45px rgba(17,17,17,.08)",
+                  },
 
-            <CookieConsent />
+                  success: {
+                    iconTheme: {
+                      primary: "#C89B5A",
+                      secondary: "#fff",
+                    },
+                  },
 
-            <Toaster
-  position="bottom-left"
-  toastOptions={{
-    duration: 3000,
-    style: {
-      background: "#FFFFFF",
-      color: "#111111",
-      border: "1px solid #E7DED2",
-      borderRadius: "4px",
-      padding: "18px 20px",
-      fontSize: "14px",
-      fontWeight: "500",
-      boxShadow: "0 18px 45px rgba(17,17,17,.08)",
-    },
-
-    success: {
-      iconTheme: {
-        primary: "#C89B5A",
-        secondary: "#fff",
-      },
-    },
-
-    error: {
-      iconTheme: {
-        primary: "#dc2626",
-        secondary: "#fff",
-      },
-    },
-  }}
-/>
-          </div>
+                  error: {
+                    iconTheme: {
+                      primary: "#dc2626",
+                      secondary: "#fff",
+                    },
+                  },
+                }}
+              />
+            </div>
+            {introVisible && <IntroAnimation onFinish={finishIntro} />}
+          </>
         </CartProvider>
       </QueryClientProvider>
     </AnalyticsProvider>
