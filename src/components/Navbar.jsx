@@ -25,8 +25,9 @@ ShoppingBasket,
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { prefetchRoute } from "../config/routePreloads";
+import AnimatedLogo from "./AnimatedLogo";
 
-export default function Navbar() {
+export default function Navbar({ logoAnimationStarted = true }) {
 const { cart } = useCart();
   const { user, logout } = useAuth();
 
@@ -190,19 +191,9 @@ const { cart } = useCart();
         <Link
           to="/"
           onClick={() => setShowMobileMenu(false)}
-          className="flex items-center shrink-0 py-0.5 gap-2 sm:gap-3"
+          className="logo-link flex items-center shrink-0 py-0.5 gap-2 sm:gap-3"
         >
-          {/* <img
-            src="/assets/logoOs.png"
-            alt="Logo"
-            className="h-7 sm:h-8 md:h-9 w-auto max-w-[140px] sm:max-w-[150px] md:max-w-[170px] object-contain"
-          /> */}
-
-          <img
-            src="/assets/2.png"
-            alt="The Adorable Woof"
-            className="h-9 sm:h-10 md:h-11 w-auto max-w-[170px] sm:max-w-[480px] md:max-w-[550px] object-contain"
-          />
+          <AnimatedLogo playAnimation={logoAnimationStarted} />
         </Link>
 
         {/* =========================================

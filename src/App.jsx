@@ -119,7 +119,7 @@ function LegacyProductRedirect() {
   return <Navigate to={`/produit/${id}`} replace />;
 }
 
-function WebsiteLayout({ introActive = false }) {
+function WebsiteLayout({ introActive = false, logoAnimationStarted }) {
 
   return (
     <div
@@ -127,7 +127,7 @@ function WebsiteLayout({ introActive = false }) {
       style={{ opacity: introActive ? 0.9 : 1 }}
     >
       <SEO />
-      <Navbar />
+      <Navbar logoAnimationStarted={logoAnimationStarted} />
 
       <main className="flex-grow">
         <Outlet />
@@ -140,7 +140,7 @@ function WebsiteLayout({ introActive = false }) {
     </div>
   );
 }
-function AppRoutes({ introActive }) {
+function AppRoutes({ introActive, logoAnimationStarted }) {
   return (
     <Suspense
       fallback={<PageSkeleton />}
@@ -149,7 +149,14 @@ function AppRoutes({ introActive }) {
 
       {/* ================= WEBSITE ================= */}
 
-      <Route element={<WebsiteLayout introActive={introActive} />}>
+      <Route
+        element={
+          <WebsiteLayout
+            introActive={introActive}
+            logoAnimationStarted={logoAnimationStarted}
+          />
+        }
+      >
 
         <Route
           path="/"
@@ -349,9 +356,16 @@ export default function App() {
     return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   });
   const [introExiting, setIntroExiting] = useState(false);
+  const [logoAnimationStarted, setLogoAnimationStarted] = useState(
+    () =>
+      typeof window === "undefined" ||
+      window.location.pathname !== "/" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
 
   const finishIntro = useCallback(() => {
     if (introVisible && !introExiting) {
+      setLogoAnimationStarted(true);
       setIntroExiting(true);
     }
   }, [introVisible, introExiting]);
@@ -378,7 +392,10 @@ export default function App() {
               <IntroOverlay exiting={introExiting} onFinish={finishIntro} />
             )}
 
-            <AppRoutes introActive={introVisible && !introExiting} />
+            <AppRoutes
+              introActive={introVisible && !introExiting}
+              logoAnimationStarted={logoAnimationStarted}
+            />
 
             <CookieConsent />
 
