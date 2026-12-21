@@ -105,14 +105,14 @@ export default function IntroOverlay({ exiting, onFinish }) {
       aria-hidden={exiting}
     >
       <motion.div
-        className="relative aspect-video w-[min(75vw,48rem,105dvh)] overflow-hidden rounded-2xl border border-[#E7D8C8] bg-[#FBF5EA] shadow-[0_14px_35px_rgba(77,54,35,0.12)]"
+        className="fixed inset-0 h-[100dvh] w-screen overflow-hidden bg-[#FBF5EA]"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       >
         <video
           ref={videoRef}
-          className="h-full w-full bg-[#FBF5EA] object-contain [mix-blend-mode:multiply]"
+          className="h-full w-full bg-[#FBF5EA] object-cover [mix-blend-mode:multiply]"
           src="/videos/intro.mp4?v=20261125"
           autoPlay
           muted
