@@ -158,7 +158,7 @@ const { cart } = useCart();
           NAVBAR PRINCIPALE
       ========================================= */}
 
-      <div className="w-full max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4">
+      <div className="relative w-full max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4">
 
         {/* =========================================
             MOBILE MENU BUTTON
@@ -191,7 +191,7 @@ const { cart } = useCart();
         <Link
           to="/"
           onClick={() => setShowMobileMenu(false)}
-          className="logo-link flex items-center shrink-0 py-0.5 gap-2 sm:gap-3"
+          className="logo-link absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center shrink-0 py-0.5 gap-2 sm:gap-3 md:static md:translate-x-0 md:translate-y-0"
         >
           <AnimatedLogo playAnimation={logoAnimationStarted} />
         </Link>

@@ -1,8 +1,14 @@
 .logo {
   position: relative;
   display: inline-block;
-  height: 56px;
+  height: 44px;
   aspect-ratio: 756 / 333;
+}
+
+@media (min-width: 768px) {
+  .logo {
+    height: 56px;
+  }
 }
 
 .logo img {
