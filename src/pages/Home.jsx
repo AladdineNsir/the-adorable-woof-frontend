@@ -191,7 +191,7 @@ export default function Home({ introActive = false }) {
                 <Link
                   to={collection.href}
                   onClick={() => trackClick("click_category", { category: collection.key })}
-                  className="group relative block h-[600px] overflow-hidden rounded-[22px] border border-[#E7D8C8] bg-[#E7D8C8] shadow-[0_14px_35px_rgba(77,54,35,0.12)] transition-transform duration-300 hover:-translate-y-1 sm:h-[390px]"
+                  className="group relative block h-[150px] overflow-hidden rounded-[22px] border border-[#E7D8C8] bg-[#E7D8C8] shadow-[0_14px_35px_rgba(77,54,35,0.12)] transition-transform duration-300 hover:-translate-y-1 sm:h-[390px]"
                 >
                   {(() => {
                     const imgMeta = buildResponsiveImageSet(collection.image, [360, 640, 960], "auto");
