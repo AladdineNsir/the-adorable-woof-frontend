@@ -188,10 +188,14 @@ export default function Home({ introActive = false }) {
                     alt="Accessoires Velora pour animaux"
                     fetchPriority="high"
                     decoding="async"
-                    initial={{ opacity: 0, filter: "blur(12px)" }}
-                    animate={{ opacity: 1, filter: "blur(0px)" }}
-                    exit={{ opacity: 0, filter: "blur(12px)" }}
-                    transition={{ duration: 1.2, ease: "easeInOut" }}
+                    initial={{ opacity: 0, scale: 1 }}
+                    animate={{ opacity: 1, scale: 1.1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{
+                      opacity: { duration: 1.2, ease: "easeInOut" },
+                      scale: { duration: 3, ease: "linear" },
+                    }}
+                    style={{ transformOrigin: "center center" }}
                     className="absolute inset-0 h-full w-full object-cover object-center"
                   />
                 )}
