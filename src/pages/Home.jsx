@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 
 import ValuesSection from "../components/ValuesSection";
 import { useSiteSettings } from "../context/SiteSettingsContext";
@@ -177,18 +177,25 @@ export default function Home({ introActive = false }) {
           </motion.div>
 
           <motion.div {...revealProps(40, 0.08)} className="order-1 lg:order-2">
-            <div className="h-[320px] overflow-hidden rounded-2xl border border-velora-gold/30 shadow-[0_18px_40px_rgba(77,54,35,0.12)] sm:h-[390px] lg:h-[460px]">
-              <img
-                key={heroImageSet?.src || "hero-image"}
-                hidden={!settingsLoaded || !heroImageSet}
-                src={heroImageSet?.src}
-                srcSet={heroImageSet?.srcSet}
-                sizes={heroImageSet?.sizes}
-                alt="Accessoires Velora pour animaux"
-                fetchPriority="high"
-                decoding="async"
-                className="h-full w-full object-cover object-center"
-              />
+            <div className="relative h-[320px] overflow-hidden rounded-2xl border border-velora-gold/30 shadow-[0_18px_40px_rgba(77,54,35,0.12)] sm:h-[390px] lg:h-[460px]">
+              <AnimatePresence initial={false} mode="sync">
+                {settingsLoaded && heroImageSet && (
+                  <motion.img
+                    key={heroImageSet.src}
+                    src={heroImageSet.src}
+                    srcSet={heroImageSet.srcSet}
+                    sizes={heroImageSet.sizes}
+                    alt="Accessoires Velora pour animaux"
+                    fetchPriority="high"
+                    decoding="async"
+                    initial={{ opacity: 0, filter: "blur(12px)" }}
+                    animate={{ opacity: 1, filter: "blur(0px)" }}
+                    exit={{ opacity: 0, filter: "blur(12px)" }}
+                    transition={{ duration: 1.2, ease: "easeInOut" }}
+                    className="absolute inset-0 h-full w-full object-cover object-center"
+                  />
+                )}
+              </AnimatePresence>
             </div>
           </motion.div>
         </div>
