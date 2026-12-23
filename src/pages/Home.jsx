@@ -57,14 +57,14 @@ export default function Home({ introActive = false }) {
   }, [settings.home.heroImages, settings.home.heroImage]);
 
   useEffect(() => {
-    if (heroImageSets.length < 2) return undefined;
+    if (!settingsLoaded || heroImageSets.length < 2) return undefined;
 
-    const intervalId = window.setInterval(() => {
+    const timeoutId = window.setTimeout(() => {
       setHeroImageIndex((currentIndex) => (currentIndex + 1) % heroImageSets.length);
     }, 3000);
 
-    return () => window.clearInterval(intervalId);
-  }, [heroImageSets.length]);
+    return () => window.clearTimeout(timeoutId);
+  }, [settingsLoaded, heroImageIndex, heroImageSets.length]);
   const collections = [
     {
       key: "harnais",
