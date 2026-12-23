@@ -179,6 +179,7 @@ export default function Home({ introActive = false }) {
           <motion.div {...revealProps(40, 0.08)} className="order-1 lg:order-2">
             <div className="h-[320px] overflow-hidden rounded-2xl border border-velora-gold/30 shadow-[0_18px_40px_rgba(77,54,35,0.12)] sm:h-[390px] lg:h-[460px]">
               <img
+                key={heroImageSet?.src || "hero-image"}
                 hidden={!settingsLoaded || !heroImageSet}
                 src={heroImageSet?.src}
                 srcSet={heroImageSet?.srcSet}
