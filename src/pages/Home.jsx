@@ -195,7 +195,12 @@ export default function Home({ introActive = false }) {
                       opacity: { duration: 1.2, ease: "easeInOut" },
                       scale: { duration: 3, ease: "linear" },
                     }}
-                    style={{ transformOrigin: "center center" }}
+                    style={{
+                      transformOrigin: "center center",
+                      willChange: "transform, opacity",
+                      backfaceVisibility: "hidden",
+                      WebkitBackfaceVisibility: "hidden",
+                    }}
                     className="absolute inset-0 h-full w-full object-cover object-center"
                   />
                 )}
