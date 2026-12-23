@@ -5,7 +5,6 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 
 import {
   User,
-ShoppingBasket,
   ShoppingBag,
   ChevronDown,
   Package,
@@ -28,7 +27,8 @@ import { prefetchRoute } from "../config/routePreloads";
 import AnimatedLogo from "./AnimatedLogo";
 
 export default function Navbar({ logoAnimationStarted = true }) {
-const { cart } = useCart();
+const { getItemsCount } = useCart();
+  const cartCount = getItemsCount();
   const { user, logout } = useAuth();
 
   const navigate = useNavigate();
@@ -464,15 +464,28 @@ const { cart } = useCart();
           {user?.role !== "admin" && (
             <Link
               to="/cart"
-              className="hover:text-velora-gold transition-colors duration-200 relative flex-shrink-0"
+              className="hover:text-velora-gold transition-colors duration-200 relative flex-shrink-0 ml-2 sm:ml-1 md:ml-0"
               aria-label="Panier"
             >
-<ShoppingBasket size={18} />
-              {cart.length > 0 && (
-  <span className="absolute -top-2 -right-2 bg-velora-gold/60 text-white font-bold text-[13px] w-4 h-4 rounded-full flex items-center justify-center border border-velora-cream">
-    {cart.length}
-  </span>
-)}
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 8h14l-1 13H6L5 8Z" />
+                <path d="M9 10V7a3 3 0 0 1 6 0v3" />
+              </svg>
+              {cartCount > 0 && (
+                <span className="absolute -top-2 -right-2 flex h-4 w-4 items-center justify-center rounded-full border border-velora-cream bg-velora-gold text-[13px] font-bold text-white" aria-hidden="true">
+                  {cartCount}
+                </span>
+              )}
             </Link>
           )}
 
