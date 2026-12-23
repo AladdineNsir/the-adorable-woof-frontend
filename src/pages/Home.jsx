@@ -30,19 +30,41 @@ export default function Home({ introActive = false }) {
   const { settings, settingsLoaded } = useSiteSettings();
   const [packs, setPacks] = useState([]);
   const [packImageIndices, setPackImageIndices] = useState({});
+  const [heroImageIndex, setHeroImageIndex] = useState(0);
   const selectedFeaturedPack = settings.home.featuredPack || "";
-  const heroImage =
-    settings.home.heroImage === "/assets/d1.png"
-      ? "/assets/d1-1200.webp"
-      : settings.home.heroImage;
-  const heroImageSet =
-    heroImage === "/assets/d1-1200.webp"
+  const configuredHeroImages =
+    settings.home.heroImages?.length > 0
+      ? settings.home.heroImages
+      : settings.home.heroImage
+        ? [settings.home.heroImage]
+        : [];
+  const heroImageSets = configuredHeroImages.map((image) => {
+    const heroImage = image === "/assets/d1.png" ? "/assets/d1-1200.webp" : image;
+    return heroImage === "/assets/d1-1200.webp"
       ? {
           src: heroImage,
           srcSet: "/assets/d1-768.webp 768w, /assets/d1-1200.webp 1200w",
           sizes: "(max-width: 640px) calc(100vw - 2rem), 50vw",
         }
       : buildResponsiveImageSet(heroImage, [480, 768, 1200], "auto");
+  });
+  const heroImageSet = heroImageSets.length
+    ? heroImageSets[heroImageIndex % heroImageSets.length]
+    : null;
+
+  useEffect(() => {
+    setHeroImageIndex(0);
+  }, [settings.home.heroImages, settings.home.heroImage]);
+
+  useEffect(() => {
+    if (heroImageSets.length < 2) return undefined;
+
+    const intervalId = window.setInterval(() => {
+      setHeroImageIndex((currentIndex) => (currentIndex + 1) % heroImageSets.length);
+    }, 3000);
+
+    return () => window.clearInterval(intervalId);
+  }, [heroImageSets.length]);
   const collections = [
     {
       key: "harnais",
@@ -142,8 +164,8 @@ export default function Home({ introActive = false }) {
                 to="/shop"
                 className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-velora-gold px-6 py-3 text-sm font-semibold uppercase tracking-widest text-white transition-colors hover:bg-velora-goldHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-velora-gold focus-visible:ring-offset-2"
               >
-                Découvrir
-                <ArrowRight size={16} />
+                Voir la boutique
+                {/* <ArrowRight size={16} /> */}
               </Link>
               <Link
                 to="/about"
@@ -157,10 +179,10 @@ export default function Home({ introActive = false }) {
           <motion.div {...revealProps(40, 0.08)} className="order-1 lg:order-2">
             <div className="h-[320px] overflow-hidden rounded-2xl border border-velora-gold/30 shadow-[0_18px_40px_rgba(77,54,35,0.12)] sm:h-[390px] lg:h-[460px]">
               <img
-                hidden={!settingsLoaded}
-                src={heroImageSet.src}
-                srcSet={heroImageSet.srcSet}
-                sizes={heroImageSet.sizes}
+                hidden={!settingsLoaded || !heroImageSet}
+                src={heroImageSet?.src}
+                srcSet={heroImageSet?.srcSet}
+                sizes={heroImageSet?.sizes}
                 alt="Accessoires Velora pour animaux"
                 fetchPriority="high"
                 decoding="async"

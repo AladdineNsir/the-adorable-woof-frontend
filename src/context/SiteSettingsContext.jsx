@@ -13,6 +13,7 @@ export const defaultSiteSettings = {
   },
   home: {
     heroImage: "/assets/d1.png",
+    heroImages: [],
     constructionImage: "/assets/pp.png",
     featuredPack: "",
     collections: {
