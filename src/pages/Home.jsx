@@ -47,7 +47,7 @@ export default function Home({ introActive = false }) {
         }
       : buildResponsiveImageSet(heroImage, [480, 768, 1200], "auto");
   });
-  const heroCycleDuration = heroImageSets.length * 3;
+  const heroCycleDuration = Math.max(heroImageSets.length * 3, 3);
   const heroFadeInEnd = (1.2 / heroCycleDuration) * 100;
   const heroActiveEnd = (3 / heroCycleDuration) * 100;
   const heroFadeOutEnd = (4.2 / heroCycleDuration) * 100;
@@ -190,7 +190,7 @@ export default function Home({ introActive = false }) {
                             animationName: "veloraHeroCarousel",
                             animationDuration: `${heroCycleDuration}s`,
                             animationDelay: `${index * 3}s`,
-                            animationTimingFunction: "linear",
+                            animationTimingFunction: "ease-in-out",
                             animationIterationCount: "infinite",
                             animationFillMode: "both",
                           }
