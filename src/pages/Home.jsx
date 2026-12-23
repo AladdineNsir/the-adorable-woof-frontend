@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 
 import ValuesSection from "../components/ValuesSection";
 import { useSiteSettings } from "../context/SiteSettingsContext";
@@ -30,7 +30,6 @@ export default function Home({ introActive = false }) {
   const { settings, settingsLoaded } = useSiteSettings();
   const [packs, setPacks] = useState([]);
   const [packImageIndices, setPackImageIndices] = useState({});
-  const [heroImageIndex, setHeroImageIndex] = useState(0);
   const selectedFeaturedPack = settings.home.featuredPack || "";
   const configuredHeroImages =
     settings.home.heroImages?.length > 0
@@ -48,23 +47,17 @@ export default function Home({ introActive = false }) {
         }
       : buildResponsiveImageSet(heroImage, [480, 768, 1200], "auto");
   });
-  const heroImageSet = heroImageSets.length
-    ? heroImageSets[heroImageIndex % heroImageSets.length]
-    : null;
-
-  useEffect(() => {
-    setHeroImageIndex(0);
-  }, [settings.home.heroImages, settings.home.heroImage]);
-
-  useEffect(() => {
-    if (!settingsLoaded || heroImageSets.length < 2) return undefined;
-
-    const timeoutId = window.setTimeout(() => {
-      setHeroImageIndex((currentIndex) => (currentIndex + 1) % heroImageSets.length);
-    }, 3000);
-
-    return () => window.clearTimeout(timeoutId);
-  }, [settingsLoaded, heroImageIndex, heroImageSets.length]);
+  const heroCycleDuration = heroImageSets.length * 3;
+  const heroFadeInEnd = (1.2 / heroCycleDuration) * 100;
+  const heroActiveEnd = (3 / heroCycleDuration) * 100;
+  const heroFadeOutEnd = (4.2 / heroCycleDuration) * 100;
+  const heroCarouselKeyframes = `@keyframes veloraHeroCarousel {
+    0% { opacity: 0; transform: scale(1); z-index: 2; }
+    ${heroFadeInEnd}% { opacity: 1; transform: scale(1.04); z-index: 2; }
+    ${heroActiveEnd}% { opacity: 1; transform: scale(1.1); z-index: 1; }
+    ${heroFadeOutEnd}% { opacity: 0; transform: scale(1.1); z-index: 0; }
+    100% { opacity: 0; transform: scale(1); z-index: 0; }
+  }`;
   const collections = [
     {
       key: "harnais",
@@ -178,33 +171,38 @@ export default function Home({ introActive = false }) {
 
           <motion.div {...revealProps(40, 0.08)} className="order-1 lg:order-2">
             <div className="relative h-[320px] overflow-hidden rounded-2xl border border-velora-gold/30 shadow-[0_18px_40px_rgba(77,54,35,0.12)] sm:h-[390px] lg:h-[460px]">
-              <AnimatePresence initial={false} mode="sync">
-                {settingsLoaded && heroImageSet && (
-                  <motion.img
-                    key={heroImageSet.src}
-                    src={heroImageSet.src}
-                    srcSet={heroImageSet.srcSet}
-                    sizes={heroImageSet.sizes}
+              {settingsLoaded && heroImageSets.length > 1 && (
+                <style>{heroCarouselKeyframes}</style>
+              )}
+              {settingsLoaded &&
+                heroImageSets.map((imageSet, index) => (
+                  <img
+                    key={`${imageSet.src}-${index}`}
+                    src={imageSet.src}
+                    srcSet={imageSet.srcSet}
+                    sizes={imageSet.sizes}
                     alt="Accessoires Velora pour animaux"
-                    fetchPriority="high"
+                    fetchPriority={index === 0 ? "high" : "auto"}
                     decoding="async"
-                    initial={{ opacity: 0, scale: 1 }}
-                    animate={{ opacity: 1, scale: 1.1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{
-                      opacity: { duration: 1.2, ease: "easeInOut" },
-                      scale: { duration: 3, ease: "linear" },
-                    }}
                     style={{
+                      ...(heroImageSets.length > 1
+                        ? {
+                            animationName: "veloraHeroCarousel",
+                            animationDuration: `${heroCycleDuration}s`,
+                            animationDelay: `${index * 3}s`,
+                            animationTimingFunction: "linear",
+                            animationIterationCount: "infinite",
+                            animationFillMode: "both",
+                          }
+                        : { opacity: 1, transform: "scale(1)" }),
                       transformOrigin: "center center",
-                      willChange: "transform, opacity",
+                      willChange: heroImageSets.length > 1 ? "transform, opacity" : undefined,
                       backfaceVisibility: "hidden",
                       WebkitBackfaceVisibility: "hidden",
                     }}
                     className="absolute inset-0 h-full w-full object-cover object-center"
                   />
-                )}
-              </AnimatePresence>
+                ))}
             </div>
           </motion.div>
         </div>
