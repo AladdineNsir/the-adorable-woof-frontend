@@ -152,17 +152,17 @@ export default function Home({ introActive = false }) {
               accessoires qui réunissent style, confort et amour au quotidien.
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="mt-7 flex flex-nowrap items-center gap-2 sm:gap-3">
               <Link
                 to="/shop"
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-velora-gold px-6 py-3 text-sm font-semibold uppercase tracking-widest text-white transition-colors hover:bg-velora-goldHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-velora-gold focus-visible:ring-offset-2"
+                className="inline-flex min-h-11 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-velora-gold px-2.5 py-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-velora-goldHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-velora-gold focus-visible:ring-offset-2 sm:flex-none sm:gap-2 sm:px-6 sm:py-3 sm:text-sm sm:tracking-widest"
               >
                 Voir la boutique
                 {/* <ArrowRight size={16} /> */}
               </Link>
               <Link
                 to="/about"
-                className="inline-flex min-h-11 items-center rounded-lg border border-velora-dark/20 px-6 py-3 text-sm font-semibold uppercase tracking-widest text-velora-dark transition-colors hover:border-velora-gold hover:text-velora-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-velora-gold focus-visible:ring-offset-2"
+                className="inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-lg border border-velora-dark/20 px-2.5 py-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-velora-dark transition-colors hover:border-velora-gold hover:text-velora-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-velora-gold focus-visible:ring-offset-2 sm:flex-none sm:px-6 sm:py-3 sm:text-sm sm:tracking-widest"
               >
                 Notre histoire
               </Link>

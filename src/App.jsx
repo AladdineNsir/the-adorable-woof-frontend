@@ -18,7 +18,7 @@ import { Toaster } from "react-hot-toast";
 import { Navigate } from "react-router-dom";
 import SEO from "./components/SEO";
 import AnalyticsProvider from "./analytics/AnalyticsProvider";
-import WhatsAppButton from "./components/WhatsAppButton";
+// import WhatsAppButton from "./components/WhatsAppButton";
 import { loadRoute } from "./config/routePreloads";
 import { PageSkeleton } from "./components/LoadingSkeleton";
 import IntroAnimation from "./components/IntroAnimation";
@@ -142,7 +142,7 @@ function WebsiteLayout({ logoAnimationStarted }) {
 
       <Footer />
 
-      <WhatsAppButton />
+      {/* <WhatsAppButton /> */}
 
     </div>
   );
