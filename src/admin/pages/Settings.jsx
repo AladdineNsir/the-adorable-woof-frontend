@@ -69,7 +69,7 @@ function ImageSetting({ label, value, onChange }) {
   );
 }
 
-function HeroImagesSetting({ images, onChange }) {
+function HeroImagesSetting({ images, onChange, disabled }) {
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
 
@@ -109,23 +109,24 @@ function HeroImagesSetting({ images, onChange }) {
               type="button"
               onClick={() => onChange(images.filter((_, imageIndex) => imageIndex !== index))}
               aria-label={`Supprimer la photo ${index + 1}`}
-              className="absolute right-1 top-1 rounded-full bg-white/90 p-1 text-velora-dark hover:text-red-600"
+              disabled={disabled || uploading}
+              className="absolute right-1 top-1 rounded-full bg-white/90 p-1 text-velora-dark hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <X size={14} />
             </button>
           </div>
         ))}
       </div>
-      <label className="mt-4 inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-velora-gold">
+      <label className={`mt-4 inline-flex items-center gap-2 text-xs font-semibold ${disabled ? "cursor-not-allowed text-velora-textGray" : "cursor-pointer text-velora-gold"}`}>
         <ImagePlus size={15} />
-        {uploading ? "Chargement..." : "Ajouter des photos"}
+        {disabled ? "Chargement des réglages..." : uploading ? "Chargement..." : "Ajouter des photos"}
         <input
           type="file"
           accept="image/*"
           multiple
           onChange={handleFilesChange}
           className="hidden"
-          disabled={uploading}
+          disabled={disabled || uploading}
         />
       </label>
       {uploadError && <p className="mt-1 text-xs text-red-600">{uploadError}</p>}
@@ -134,7 +135,7 @@ function HeroImagesSetting({ images, onChange }) {
 }
 
 export default function Settings() {
-  const { settings, updateSettings, resetSettings } = useSiteSettings();
+  const { settings, settingsLoaded, updateSettings, resetSettings } = useSiteSettings();
   const [packs, setPacks] = useState([]);
 
   useEffect(() => {
@@ -219,6 +220,7 @@ export default function Settings() {
                     ? [settings.home.heroImage]
                     : []
               }
+              disabled={!settingsLoaded}
               onChange={updateHeroImages}
             />
             {imageFields.map(([name, label]) => (

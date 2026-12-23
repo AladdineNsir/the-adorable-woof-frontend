@@ -60,6 +60,7 @@ export function SiteSettingsProvider({ children }) {
   const [settings, setSettings] = useState(defaultSiteSettings);
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const saveTimerRef = useRef(null);
+  const saveQueueRef = useRef(Promise.resolve());
 
   useEffect(() => {
     let isMounted = true;
@@ -92,9 +93,11 @@ export function SiteSettingsProvider({ children }) {
   const queueSave = (nextSettings) => {
     clearTimeout(saveTimerRef.current);
     saveTimerRef.current = setTimeout(() => {
-      updateSiteSettings(nextSettings).catch((error) => {
-        console.error("Impossible d'enregistrer les paramètres du site", error);
-      });
+      saveQueueRef.current = saveQueueRef.current
+        .then(() => updateSiteSettings(nextSettings))
+        .catch((error) => {
+          console.error("Impossible d'enregistrer les paramètres du site", error);
+        });
     }, 350);
   };
 
