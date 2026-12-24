@@ -110,7 +110,7 @@ export default function ProductCard({ product }) {
           </h3>
         </Link>
 
-        <p className="line-clamp-2 text-[10.5px] leading-5 text-[var(--velora-textGray)]">
+        <p className="hidden line-clamp-2 text-[10.5px] leading-5 text-[var(--velora-textGray)] md:block">
           {product.description
             ? product.description.length > 70
               ? `${product.description.slice(0, 70)}…`
