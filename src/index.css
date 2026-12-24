@@ -113,6 +113,20 @@ body {
   color: inherit;
 }
 
+.promo-marquee-track {
+  animation: promo-marquee 28s linear infinite;
+}
+
+.promo-marquee-copy {
+  padding-right: 2rem;
+}
+
+@keyframes promo-marquee {
+  to {
+    transform: translateX(-20%);
+  }
+}
+
 button,
 a,
 input,

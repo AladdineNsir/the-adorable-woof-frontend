@@ -19,6 +19,7 @@ import { Navigate } from "react-router-dom";
 import SEO from "./components/SEO";
 import AnalyticsProvider from "./analytics/AnalyticsProvider";
 // import WhatsAppButton from "./components/WhatsAppButton";
+import PromoBanner from "./components/PromoBanner";
 import { loadRoute } from "./config/routePreloads";
 import { PageSkeleton } from "./components/LoadingSkeleton";
 import IntroAnimation from "./components/IntroAnimation";
@@ -134,6 +135,7 @@ function WebsiteLayout({ logoAnimationStarted }) {
   return (
     <div>
       <SEO />
+      <PromoBanner />
       <Navbar logoAnimationStarted={logoAnimationStarted} />
 
       <main className="flex-grow">
