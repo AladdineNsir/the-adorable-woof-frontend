@@ -53,8 +53,8 @@ export default function ProductCard({ product }) {
         };
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-[16px] border border-[#E9E0D6] bg-[#FFFDFB] shadow-[0_8px_22px_rgba(17,17,17,0.04)] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(17,17,17,0.05)]">
-      <div className="relative aspect-[4/3] overflow-hidden bg-white">
+    <article className="group relative flex flex-col rounded-[16px] border border-[#E9E0D6] bg-white shadow-[0_8px_22px_rgba(17,17,17,0.04)] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(17,17,17,0.05)]">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-t-[15px] border-b border-[#E9E0D6] bg-white">
         <Link
           to={`/produit/${productUrl}`}
           onClick={() => trackSelectItem(product)}
@@ -71,7 +71,7 @@ export default function ProductCard({ product }) {
                 event.currentTarget.srcset = "";
                 event.currentTarget.src = resolveImage(fallbackImage);
               }}
-              className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
+              className="h-full w-full object-contain"
             />
           ) : (
             <div className="text-xs text-[var(--velora-textGray)]">
@@ -80,33 +80,37 @@ export default function ProductCard({ product }) {
           )}
         </Link>
 
-        {product.badge === "new" && (
-          <span className="absolute left-3 top-3 z-10 rounded-full bg-[var(--velora-primary)] px-2 py-0.5 text-[7px] font-bold uppercase tracking-[0.12em] text-white shadow-sm">
-            Nouveau
-          </span>
-        )}
-
-        {product.badge === "special" && (
-          <span className="absolute left-3 top-3 z-10 rounded-full bg-[#FFCB56] px-2 py-0.5 text-[7px] font-bold uppercase tracking-[0.12em] text-white shadow-sm">
-            Offre spéciale
-          </span>
-        )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-2 p-2.5">
+      {(product.badge === "special" || product.badge === "new") && (
+        <div className={`badge-nouveau${product.badge === "special" ? " badge-nouveau--special" : ""}`}>
+          <span>
+            <span className="badge-nouveau__text">
+              {product.badge === "special" ? "Offre spéciale" : "Nouveau"}
+            </span>
+          </span>
+        </div>
+      )}
+
+      <div className="flex flex-col gap-2 px-4 py-3">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[8px] font-semibold uppercase tracking-[0.12em] text-[var(--velora-textGray)]">
             {product.category || "Produit"}
           </span>
+          <span
+            className={`inline-flex h-5 w-fit items-center whitespace-nowrap rounded-full px-2 text-[8px] font-semibold ${stockStatus.className}`}
+          >
+            {stockStatus.text}
+          </span>
         </div>
 
         <Link to={`/produit/${productUrl}`} className="block" onClick={() => trackSelectItem(product)}>
-          <h3 className="line-clamp-2 min-h-5 text-[12.5px] font-semibold leading-5 text-[var(--velora-dark)] transition-colors hover:text-[var(--velora-primary)]">
+          <h3 className="line-clamp-2 text-[12.5px] font-bold leading-5 text-[var(--velora-primary)]">
             {product.name}
           </h3>
         </Link>
 
-        <div className="-mt-1 flex h-3.5 flex-wrap items-center gap-1.5">
+        <div className="flex h-3.5 flex-wrap items-center gap-1.5">
           {!isToyProduct && colorSwatches.slice(0, 4).map((color, index) => (
             <span
               key={`${color.name}-${index}`}
@@ -139,7 +143,7 @@ export default function ProductCard({ product }) {
           )}
         </div>
 
-        <p className="line-clamp-2 h-10 text-[10.5px] leading-5 text-[var(--velora-textGray)]">
+        <p className="line-clamp-2 text-[10.5px] leading-5 text-[var(--velora-textGray)]">
           {product.description
             ? product.description.length > 70
               ? `${product.description.slice(0, 70)}…`
@@ -147,34 +151,27 @@ export default function ProductCard({ product }) {
             : null}
         </p>
 
-        <div className="mt-auto flex items-end justify-between gap-2 pt-0.5">
-          <div className="min-w-0">
-            <p className="text-[8px] font-bold uppercase tracking-[0.14em] text-[var(--velora-textGray)]">
-              {hasSizePricing ? "À partir de" : "Prix"}
-            </p>
-            <p className="mt-1 text-[19px] font-bold leading-none text-[var(--velora-dark)]">
+        <div>
+          <p className="text-[8px] font-bold uppercase tracking-[0.14em] text-[var(--velora-textGray)]">
+            {hasSizePricing ? "À partir de" : "Prix"}
+          </p>
+          <div className="mt-1 flex items-center justify-between gap-2">
+            <p className="text-[19px] font-bold leading-none text-[var(--velora-dark)]">
               {Math.floor(displayPrice)}
               <span className="ml-1 text-[11px] font-semibold">DT</span>
             </p>
+            <Link
+              to={`/produit/${productUrl}`}
+              className="group/cart inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E7DED2] bg-white text-[var(--velora-dark)] transition-all duration-200 hover:border-[var(--velora-primary)] hover:bg-[var(--velora-primary)] hover:text-white"
+              aria-label={`Voir ${product.name}`}
+            >
+              <ShoppingCart
+                size={14}
+                className="transition-transform duration-200 group-hover/cart:scale-105"
+              />
+            </Link>
           </div>
-
-          <Link
-            to={`/produit/${productUrl}`}
-            className="group/cart inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E7DED2] bg-white text-[var(--velora-dark)] transition-all duration-200 hover:border-[var(--velora-primary)] hover:bg-[var(--velora-primary)] hover:text-white"
-            aria-label={`Voir ${product.name}`}
-          >
-            <ShoppingCart
-              size={14}
-              className="transition-transform duration-200 group-hover/cart:scale-105"
-            />
-          </Link>
         </div>
-
-        <span
-          className={`inline-flex h-5 w-fit items-center whitespace-nowrap rounded-full px-2 text-[8px] font-semibold ${stockStatus.className}`}
-        >
-          {stockStatus.text}
-        </span>
       </div>
     </article>
   );

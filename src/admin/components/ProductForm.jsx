@@ -309,12 +309,22 @@ const [colorInput, setColorInput] = useState({
   ========================================================= */
 
   const addColor = () => {
-  const name = colorInput.name.trim();
-
-  if (!name) return;
+  const name =
+    colorInput.name.trim() ||
+    (colorInput.type === "image"
+      ? colorInput.image?.name.replace(/\.[^.]+$/, "").trim()
+      : colorInput.code.toUpperCase()) ||
+    "";
 
   if (colorInput.type === "image" && !colorInput.image) {
     setToastMessage("Choisissez une image pour ce motif.");
+    setToastType("error");
+    setToastVisible(true);
+    return;
+  }
+
+  if (!name) {
+    setToastMessage("Saisissez un nom pour cette couleur ou ce motif.");
     setToastType("error");
     setToastVisible(true);
     return;

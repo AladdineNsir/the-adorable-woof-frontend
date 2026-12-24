@@ -121,6 +121,59 @@ body {
   padding-right: 2rem;
 }
 
+.badge-nouveau {
+  position: absolute;
+  top: -8px;
+  right: -10px;
+  z-index: 2;
+  transform: rotate(5deg);
+}
+
+.badge-nouveau > span {
+  position: relative;
+  display: block;
+  padding: 5px 8px 5px 20px;
+  color: #111;
+  font: 700 12px/1 Arial, sans-serif;
+  text-transform: uppercase;
+}
+
+.badge-nouveau__text {
+  position: relative;
+  z-index: 1;
+}
+
+.badge-nouveau > span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: #ffe600;
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%);
+}
+
+.badge-nouveau > span::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  left: 9px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1.5px #111;
+}
+
+.badge-nouveau--special > span {
+  color: #fff;
+}
+
+.badge-nouveau--special > span::after {
+  background: #C81E4A;
+}
+
 @keyframes promo-marquee {
   to {
     transform: translateX(-20%);
