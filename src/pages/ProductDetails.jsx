@@ -227,60 +227,13 @@ const inStock =
   <div className="flex-1 overflow-hidden rounded-[22px] border border-[#E8DED1] bg-[#FAF8F4] shadow-[0_12px_32px_rgba(17,17,17,0.04)]">
                   <div className="relative">
 
-  {/* Badge produit */}
-  {product.badge === "new" && (
-    <span className="absolute left-4 top-4 z-30 rounded-md bg-velora-gold px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.12em] text-white shadow-sm">
-      Nouveau
-    </span>
-  )}
-
-  {product.badge === "special" && (
-    <span className="absolute left-4 top-4 z-30 rounded-md bg-[#FFCB56] px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.12em] text-white shadow-sm">
-      Offre spéciale
-    </span>
-  )}                    
-                    {/* PRICE + STOCK — bottom right of image */}
-<div className="absolute bottom-4 right-4 z-20 flex flex-col items-end gap-2">
-
-  {/* PRICE */}
-  <div className="flex h-[30px] w-[76px] items-center justify-center border border-[#D9D5CF] rounded-lg bg-[#F2F8F3] text-[10px] font-semibold text-[#C95318]">
-    {formatPrice(displayPrice)}
-  </div>
-
-  {/* STOCK */}
-  <div
-  className={`flex h-[30px] w-auto min-w-[76px] items-center justify-center gap-1.5 border border-[#D9D5CF] rounded-lg text-[10px] font-semibold ${
-  !inStock
-    ? "bg-[#FBF1F1] text-[#A45A5A]"
-    : stockCount !== null && stockCount <= 5
-    ? "bg-[#FFF4E8] text-[#C95318]"
-    : "bg-[#EAF7EE] text-[#16803C]"
-}`}
-  >
-   <span
-  className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-    !inStock
-      ? "bg-[#B86666]"
-      : stockCount !== null && stockCount <= 5
-      ? "bg-[#C95318]"
-      : "bg-[#16803C]"
-  }`}
-/>
-
-{!inStock
-  ? "Rupture"
-  : stockCount !== null && stockCount <= 5
-  ? `Plus que ${stockCount}`
-  : "En stock"}  </div>
-
-</div>
                   {hasMultipleImages && (
                     <>
                       <button
                         type="button"
                         onClick={prevImage}
                         aria-label="Image précédente"
-                        className="absolute left-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#E8DED1] bg-white/90 shadow-sm transition hover:border-velora-gold hover:text-velora-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-velora-gold"
+                        className="absolute left-3 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#E8DED1] bg-white/90 shadow-sm transition-all hover:border-2 hover:border-velora-goldHover hover:bg-white/90 hover:text-velora-goldHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-velora-gold"
                       >
                         <ChevronLeft size={16} />
                       </button>
@@ -288,19 +241,20 @@ const inStock =
                         type="button"
                         onClick={nextImage}
                         aria-label="Image suivante"
-                        className="absolute right-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#E8DED1] bg-white/90 shadow-sm transition hover:border-velora-gold hover:text-velora-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-velora-gold"
+                        className="absolute right-3 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#E8DED1] bg-white/90 shadow-sm transition-all hover:border-2 hover:border-velora-goldHover hover:bg-white/90 hover:text-velora-goldHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-velora-gold"
                       >
                         <ChevronRight size={16} />
                       </button>
                     </>
                   )}
 
-<div className="aspect-square w-full overflow-hidden rounded-[18px] bg-[#FAF8F4] p-3 sm:p-4">
+<div className="aspect-square w-full overflow-hidden rounded-[18px] bg-[#FAF8F4]">
   {currentImage ? (
     <img
       src={currentImage}
       alt={product.name}
-className="h-full w-full scale-[1.10] rounded-[14px] object-contain"      loading="eager"
+      className="h-full w-full rounded-[14px] object-cover"
+      loading="eager"
       onError={(e) => {
         console.error("Erreur image produit:", currentImage);
         e.currentTarget.style.display = "none";
@@ -332,13 +286,13 @@ className="h-full w-full scale-[1.10] rounded-[14px] object-contain"      loadin
             : "border-[#E8DED1] hover:border-[#C89B5A]/70"
         }`}
       >
-        <div className="h-16 w-20 overflow-hidden rounded-lg bg-[#FAF8F4] p-1.5">
+        <div className="aspect-square w-20 overflow-hidden rounded-lg bg-[#FAF8F4] p-1.5">
           <img
             src={image}
             alt={`${product.name} ${index + 1}`}
             loading="lazy"
             decoding="async"
-            className="mx-auto h-full w-full rounded-md object-contain"
+            className="mx-auto h-full w-full rounded-md object-cover"
           />
         </div>
       </button>
@@ -354,7 +308,7 @@ className="h-full w-full scale-[1.10] rounded-[14px] object-contain"      loadin
 <div className="flex h-full flex-col lg:pt-4">
   {/* Category */}
   <div className="mb-3">
-<span className="inline-flex items-center rounded-lg border border-[#D9D5CF] bg-white px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#4E4741] transition-all duration-200 hover:border-velora-gold hover:text-velora-gold">      {categoryLabel}
+<span className="inline-flex items-center rounded-lg border border-[#D9D5CF] bg-white px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#4E4741]">      {categoryLabel}
     </span>
   </div>
 
@@ -384,9 +338,39 @@ className="h-full w-full scale-[1.10] rounded-[14px] object-contain"      loadin
     </span>
   )} */}
 
-  <h1 className="font-premium text-black text-xl sm:text-2xl font-medium leading-tight tracking-[-0.02em]">
-    {product.name}
+  <h1 className="text-xl font-bold leading-6 text-[var(--velora-primary)] sm:text-2xl">
+    {/^collier dreams$/i.test(product.name) ? "Collier Dreams" : product.name}
   </h1>
+
+  <div className="mt-3 flex flex-wrap items-center gap-3">
+    <span className="text-2xl font-semibold leading-none text-[#292929]">
+      {formatPrice(displayPrice)}
+    </span>
+    <span
+      className={`inline-flex h-[30px] items-center justify-center gap-1.5 rounded-lg border border-[#D9D5CF] px-2 text-[10px] font-semibold ${
+        !inStock
+          ? "bg-[#FBF1F1] text-[#A45A5A]"
+          : stockCount !== null && stockCount <= 5
+            ? "bg-[#FFF4E8] text-[#C95318]"
+            : "bg-[#EAF7EE] text-[#16803C]"
+      }`}
+    >
+      <span
+        className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+          !inStock
+            ? "bg-[#B86666]"
+            : stockCount !== null && stockCount <= 5
+              ? "bg-[#C95318]"
+              : "bg-[#16803C]"
+        }`}
+      />
+      {!inStock
+        ? "Rupture"
+        : stockCount !== null && stockCount <= 5
+          ? `Plus que ${stockCount}`
+          : "En stock"}
+    </span>
+  </div>
 
   <p className="mt-3 max-w-xl break-words whitespace-pre-line text-sm leading-6 text-[#77716B]">
     {product.description ||
@@ -444,12 +428,10 @@ className="h-full w-full scale-[1.10] rounded-[14px] object-contain"      loadin
     <div>
 
       <div className="mb-3 flex items-center justify-between">
-
-        <div>
-          <span className="block text-xs font-bold uppercase tracking-[0.18em] text-[#403A35]">
-            Taille
-          </span>
-           <Link
+        <span className="block text-xs font-bold uppercase tracking-[0.18em] text-[#403A35]">
+          Taille
+        </span>
+        <Link
           to={`/size-guide#${guideSection}`}
           target="_blank"
           rel="noopener noreferrer"
@@ -459,13 +441,6 @@ className="h-full w-full scale-[1.10] rounded-[14px] object-contain"      loadin
           <Ruler size={14} strokeWidth={1.7} />
           Guide des tailles
         </Link>
-          {/* <span className="mt-1 block text-xs text-[#99918A]">
-            Sélectionnez une taille
-          </span> */}
-        </div>
-
-        
-
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -499,9 +474,11 @@ className="h-full w-full scale-[1.10] rounded-[14px] object-contain"      loadin
           Couleur
         </span>
 
-        <span className="mt-1 block text-sm font-normal text-black">
-          {selectedColor?.name || "Sélectionnez une couleur"}
-        </span>
+        {(!selectedColor?.name || !/^#(?:[\da-f]{3}|[\da-f]{6}|[\da-f]{8})$/i.test(selectedColor.name)) && (
+          <span className="mt-1 block text-sm font-normal text-black">
+            {selectedColor?.name || "Sélectionnez une couleur"}
+          </span>
+        )}
       </div>
 
       <div className="flex flex-wrap gap-3">
@@ -529,14 +506,8 @@ className="h-full w-full scale-[1.10] rounded-[14px] object-contain"      loadin
               />
             )}
 
-            {color.type === "image" && (
-              <span className="absolute bottom-0 left-0 right-0 z-[1] bg-black/45 px-1 py-0.5 text-[8px] font-semibold uppercase tracking-wide text-white">
-                Motif
-              </span>
-            )}
-
             {selectedColor?.name === color.name && (
-              <span className="absolute inset-0 z-10 flex items-center justify-center text-sm font-bold text-white drop-shadow-sm">
+              <span className="absolute right-1 top-1 z-10 flex h-4 w-4 items-center justify-center rounded-full bg-black/45 text-[10px] font-bold text-white">
                 ✓
               </span>
             )}

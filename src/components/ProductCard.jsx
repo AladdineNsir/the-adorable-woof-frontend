@@ -54,7 +54,7 @@ export default function ProductCard({ product }) {
 
   return (
     <article className="group relative flex flex-col rounded-[16px] border border-[#E9E0D6] bg-white shadow-[0_8px_22px_rgba(17,17,17,0.04)] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(17,17,17,0.05)]">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-t-[15px] border-b border-[#E9E0D6] bg-white">
+      <div className="relative aspect-square overflow-hidden rounded-t-[15px] border-b border-[#E9E0D6] bg-white">
         <Link
           to={`/produit/${productUrl}`}
           onClick={() => trackSelectItem(product)}
@@ -71,7 +71,7 @@ export default function ProductCard({ product }) {
                 event.currentTarget.srcset = "";
                 event.currentTarget.src = resolveImage(fallbackImage);
               }}
-              className="h-full w-full object-contain"
+              className="h-full w-full object-cover"
             />
           ) : (
             <div className="text-xs text-[var(--velora-textGray)]">
@@ -94,7 +94,7 @@ export default function ProductCard({ product }) {
 
       <div className="flex flex-col gap-2 px-4 py-3">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[8px] font-semibold uppercase tracking-[0.12em] text-[var(--velora-textGray)]">
+          <span className="inline-flex cursor-default items-center rounded-md border border-[#D9D5CF] bg-white px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.12em] text-[#4E4741] transition-none hover:border-[#D9D5CF] hover:bg-white hover:text-[#4E4741]">
             {product.category || "Produit"}
           </span>
           <span
