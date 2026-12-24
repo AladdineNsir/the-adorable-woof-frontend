@@ -110,7 +110,7 @@ export default function ProductCard({ product }) {
           </h3>
         </Link>
 
-        <p className="line-clamp-2 text-[10.5px] leading-5 text-[var(--velora-textGray)]">
+        <p className="hidden line-clamp-2 text-[10.5px] leading-5 text-[var(--velora-textGray)] md:block">
           {product.description
             ? product.description.length > 70
               ? `${product.description.slice(0, 70)}…`
@@ -118,11 +118,11 @@ export default function ProductCard({ product }) {
             : null}
         </p>
 
-        <div className="flex min-h-5 flex-wrap items-center gap-2">
+        <div className="flex min-h-7 flex-wrap items-center gap-2 md:min-h-5">
           {!isToyProduct && colorSwatches.slice(0, 4).map((color, index) => (
             <span
               key={`${color.name}-${index}`}
-              className="relative h-5 w-5 overflow-hidden rounded-[6px] border border-[#D8C7B2] bg-white"
+              className="relative h-7 w-7 overflow-hidden rounded-[7px] border border-[#D8C7B2] bg-white md:h-5 md:w-5 md:rounded-[6px]"
               style={{
                 backgroundColor: color.code || color.hex || "#F4EEE7",
               }}
