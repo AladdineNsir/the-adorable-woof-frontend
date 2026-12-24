@@ -642,7 +642,7 @@ export default function Home({ introActive = false }) {
                   <p className="mt-1 text-sm leading-6 text-velora-textGray">
                     <strong>Résistant • Durable • Facile à entretenir</strong>
                     <br />
-                    Un tissu robuste conçu pour résister à l’usage quotidien, tout en gardant un aspect soigné et un imprimé qui attire le regard.
+                    {/* Un tissu robuste conçu pour résister à l’usage quotidien, tout en gardant un aspect soigné et un imprimé qui attire le regard. */}
                   </p>
                 </div>
                 <div>
@@ -652,7 +652,7 @@ export default function Home({ introActive = false }) {
                   <p className="mt-1 text-sm leading-6 text-velora-textGray">
                     <strong>Douceur • Confort • Protection</strong>
                     <br />
-                    Une couche souple qui apporte plus de douceur au contact du corps et contribue à limiter les frottements pendant les promenades.
+                    {/* Une couche souple qui apporte plus de douceur au contact du corps et contribue à limiter les frottements pendant les promenades. */}
                   </p>
                 </div>
                 <div>
@@ -662,7 +662,7 @@ export default function Home({ introActive = false }) {
                   <p className="mt-1 text-sm leading-6 text-velora-textGray">
                     <strong>Respirabilité • Légèreté • Confort</strong>
                     <br />
-                    Sa structure alvéolée favorise la circulation de l’air et offre une sensation plus légère et respirante, pour un confort optimal au quotidien.
+                    {/* Sa structure alvéolée favorise la circulation de l’air et offre une sensation plus légère et respirante, pour un confort optimal au quotidien. */}
                   </p>
                 </div>
               </div>
