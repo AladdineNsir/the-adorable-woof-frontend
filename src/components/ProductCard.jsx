@@ -110,13 +110,13 @@ export default function ProductCard({ product }) {
           </h3>
         </Link>
 
-        <p className="hidden line-clamp-2 text-[10.5px] leading-5 text-[var(--velora-textGray)] md:block">
+        {/* <p className="line-clamp-2 text-[10.5px] leading-5 text-[var(--velora-textGray)]">
           {product.description
             ? product.description.length > 70
               ? `${product.description.slice(0, 70)}…`
               : product.description
             : null}
-        </p>
+        </p> */}
 
         <div className="flex min-h-7 flex-wrap items-center gap-2 md:min-h-5">
           {!isToyProduct && colorSwatches.slice(0, 4).map((color, index) => (

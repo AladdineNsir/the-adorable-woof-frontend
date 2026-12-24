@@ -946,7 +946,7 @@ export default function Shop() {
 
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 
-                  <div>
+                  {/* <div>
                     <p className="text-xs text-velora-textGray">
 
                       <span className="font-semibold text-velora-dark">
@@ -959,7 +959,7 @@ export default function Shop() {
                         : ""}
 
                     </p>
-                  </div>
+                  </div> */}
 
                   <div className="flex items-center gap-2">
 
