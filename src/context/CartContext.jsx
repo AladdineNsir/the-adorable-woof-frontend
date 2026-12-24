@@ -167,6 +167,7 @@ export const CartProvider = ({ children }) => {
           image: product.image || resolveAssetUrl(product.images?.[0]),
           price: basePrice,
           selectedSize: size,
+          hasSizeVariants: product.hasSizeVariants === true,
           selectedColor: color?.name,
           colorCode: color?.code,
           isToy: isToyItem(product),

@@ -12,7 +12,6 @@ import { useCart } from "../context/CartContext";
 import { API_BASE_URL, resolveAssetUrl } from "../config/api";
 import { isToyItem } from "../utils/productType";
 
-const fallbackSizes = ["XS", "S", "M", "L"];
 const fallbackColors = [{ name: "Noir", code: "#111111" }];
 
 const getSizeEntries = (product) => {
@@ -36,7 +35,7 @@ const getSizeEntries = (product) => {
 
   if (product.sizeStocks?.length) return product.sizeStocks;
 
-  return fallbackSizes.map((size) => ({ size, stock: null }));
+  return [];
 };
 
 
@@ -57,7 +56,7 @@ export default function ProductDetails() {
   useEffect(() => {
     const setInitialProductState = (item) => {
       setProduct(item);
-      setSelectedSize(getSizeEntries(item)[0]?.size || fallbackSizes[0]);
+      setSelectedSize(getSizeEntries(item)[0]?.size || "Standard");
       setSelectedColor(item.colors?.[0] || fallbackColors[0]);
       setImageIndex(0);
       setQuantity(1);
@@ -124,6 +123,7 @@ export default function ProductDetails() {
   const isToyProduct = isToyItem(product);
   const colors = product.colors?.length ? product.colors : fallbackColors;
   const sizes = getSizeEntries(product);
+  const hasSizeVariants = !isToyProduct && sizes.length > 0;
   const selectedSizeStock = isToyProduct ? null : sizes.find(
     (entry) => entry.size === selectedSize
   );
@@ -187,13 +187,13 @@ const inStock =
   };
 
   const handleAddToCart = () => {
-    addToCart({ ...product, price: displayPrice, costPrice: selectedSizeStock?.costPrice ?? product.costPrice }, quantity, isToyProduct ? "" : selectedSize, isToyProduct ? null : selectedColor);
+    addToCart({ ...product, price: displayPrice, costPrice: selectedSizeStock?.costPrice ?? product.costPrice, hasSizeVariants }, quantity, isToyProduct ? "" : selectedSize, isToyProduct ? null : selectedColor);
     trackClick("click_add_to_cart", { itemId: String(product._id || product.id), quantity });
     toast.success(`${product.name} ajouté au panier`);
   };
 
   const handleBuyNow = () => {
-    addToCart({ ...product, price: displayPrice, costPrice: selectedSizeStock?.costPrice ?? product.costPrice }, quantity, isToyProduct ? "" : selectedSize, isToyProduct ? null : selectedColor);
+    addToCart({ ...product, price: displayPrice, costPrice: selectedSizeStock?.costPrice ?? product.costPrice, hasSizeVariants }, quantity, isToyProduct ? "" : selectedSize, isToyProduct ? null : selectedColor);
     trackClick("click_buy_now", { itemId: String(product._id || product.id), quantity });
     navigate("/cart?checkout=1");
   };
@@ -248,7 +248,7 @@ const inStock =
                     </>
                   )}
 
-<div className="aspect-square w-full overflow-hidden rounded-[18px] bg-[#FAF8F4]">
+<div className="product-image-gradient relative aspect-square w-full overflow-hidden rounded-[18px] bg-[#FAF8F4]">
   {currentImage ? (
     <img
       src={currentImage}
@@ -424,7 +424,7 @@ const inStock =
   <div className="mt-6 space-y-6">
 
     {/* SIZE */}
-    {!isToyProduct && (
+    {hasSizeVariants && (
     <div>
 
       <div className="mb-3 flex items-center justify-between">

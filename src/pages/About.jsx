@@ -38,14 +38,14 @@ export default function About() {
                 <span className="italic font-normal">pour vos compagnons</span>
               </h2>
               <div className="space-y-4 max-w-xl">
-                <p className="text-velora-textGray text-sm sm:text-base leading-7">
+                <p className="text-[#54463F] text-sm sm:text-base leading-7">
 Chez the aDoraBle woof company, nous créons des accessoires où l’élégance rencontre le confort. Chaque pièce est pensée avec soin pour accompagner votre compagnon au quotidien, avec une attention particulière portée à la qualité, aux détails et à la durabilité.                </p>
-                <p className="text-velora-textGray text-sm sm:text-base leading-7">
+                <p className="text-[#54463F] text-sm sm:text-base leading-7">
 Une jeune marque tunisienne, créée pour célébrer le lien unique qui nous unit à nos compagnons.                </p>
               </div>
 
               <div className="mt-6">
-                <Link to="/shop" className="inline-flex items-center gap-2 rounded-lg px-6 py-3 border border-velora-dark /20 text-sm font-semibold text-velora-dark hover:border-velora-gold hover:text-velora-gold hover:bg-white transition-all">
+                <Link to="/shop" className="inline-flex items-center gap-2 rounded-lg px-6 py-3 border border-velora-gold bg-velora-gold text-sm font-semibold text-white hover:border-[#B54712] hover:bg-[#B54712] transition-all">
                   Découvrir la collection
                   <ArrowRight size={16} />
                 </Link>
@@ -57,16 +57,9 @@ Une jeune marque tunisienne, créée pour célébrer le lien unique qui nous uni
                 <img src={settings.about.image} alt="Fondatrice SMILEY WOOF avec son chien" className="w-full h-full object-cover" />
               </div>
 
-<div className="absolute top-4 left-4 w-20 h-20 sm:-top-5 sm:-left-5 sm:w-32 sm:h-32 bg-velora-cream border border-velora-gold/30 rounded-xl flex flex-col items-center justify-center text-center">   
-             
-
-<span className="text-[8px] sm:text-[10px] text-velora-dark uppercase tracking-[0.12em]">
-  Fondée 
-</span> 
-<span className="font-premium text-lg sm:text-3xl font-bold text-velora-gold">
-  2026
-</span>
-</div>
+              <div className="absolute bottom-4 left-4 inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-white px-4 py-2 text-sm leading-5 text-velora-dark shadow-[0_2px_8px_rgba(17,17,17,0.08)]">
+                Fondée en <span className="font-bold text-velora-gold">2026</span>
+              </div>
             </motion.div>
           </div>
         </div>
