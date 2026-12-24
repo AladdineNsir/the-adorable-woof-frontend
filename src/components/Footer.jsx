@@ -28,7 +28,7 @@ export default function Footer() {
                 rel="noreferrer"
                 aria-label={label}
                 onClick={() => label === "Instagram" && trackClick("click_instagram")}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-white/80 transition-all duration-300 hover:border-[#C85F1E] hover:bg-[#C85F1E] hover:text-white"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-white/80 transition-all duration-300 md:hover:border-[#C85F1E] md:hover:bg-[#C85F1E] md:hover:text-white max-md:hover:border-velora-goldHover max-md:hover:bg-transparent max-md:hover:text-velora-goldHover"
               >
                 <Icon size={16} />
               </a>
@@ -44,7 +44,7 @@ export default function Footer() {
           </button> */}
 
           {/* Made in Tunisia */}
-          <div className="flex-1 text-center md:text-right">
+          <div className="hidden flex-1 text-center md:block md:text-right">
             <div className="text-xs text-white/50 flex items-center justify-center md:justify-end gap-1">
   <span>Made with</span>
   <FaBone className="text-velora-gold" size={12} />
