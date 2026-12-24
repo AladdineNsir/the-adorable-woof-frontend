@@ -1156,7 +1156,7 @@ export default function Shop() {
                   <div
                     className={
                       view === "grid"
-                        ? "grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4"
+                        ? "grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-4"
                         : "grid grid-cols-1 gap-5 xl:grid-cols-2"
                     }
                   >

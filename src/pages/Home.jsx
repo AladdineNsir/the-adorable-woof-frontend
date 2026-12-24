@@ -322,6 +322,16 @@ export default function Home({ introActive = false }) {
             .filter(Boolean)
             .join(" + ");
 
+          const packColorSwatches = (pack.components || [])
+            .flatMap((component) => component.product?.colors || [])
+            .filter((color) => color.code || color.hex || color.image || color.name)
+            .filter((color, index, colors) =>
+              colors.findIndex((item) =>
+                `${item.name || ""}-${item.code || item.hex || ""}-${item.image || ""}`
+                === `${color.name || ""}-${color.code || color.hex || ""}-${color.image || ""}`
+              ) === index
+            );
+
           return (
             <motion.div
               key={pack._id || pack.slug}
@@ -515,6 +525,37 @@ export default function Home({ introActive = false }) {
                       {pack.description ||
                         "L’essentiel pour des promenades tout en harmonie."}
                     </p>
+
+                    {packColorSwatches.length > 0 && (
+                      <div
+                        className="mt-3 flex flex-wrap items-center gap-2"
+                        aria-label="Couleurs disponibles"
+                      >
+                        {packColorSwatches.slice(0, 5).map((color, index) => (
+                          <span
+                            key={`${color.name || "color"}-${index}`}
+                            className="relative h-5 w-5 overflow-hidden rounded-[6px] border border-[#CBBBA8] bg-white shadow-sm"
+                            style={{
+                              backgroundColor: color.code || color.hex || "#F4EEE7",
+                            }}
+                            title={color.name}
+                          >
+                            {color.type === "image" && color.image && (
+                              <img
+                                src={resolveAssetUrl(color.image)}
+                                alt={color.name || "Couleur"}
+                                className="h-full w-full object-cover"
+                              />
+                            )}
+                          </span>
+                        ))}
+                        {packColorSwatches.length > 5 && (
+                          <span className="text-[9px] font-semibold text-velora-textGray">
+                            +{packColorSwatches.length - 5}
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   {/* =====================================================
