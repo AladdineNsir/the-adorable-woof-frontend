@@ -135,8 +135,10 @@ function WebsiteLayout({ logoAnimationStarted }) {
   return (
     <div>
       <SEO />
-      <PromoBanner />
-      <Navbar logoAnimationStarted={logoAnimationStarted} />
+      <header className="sticky top-0 z-50">
+        <PromoBanner />
+        <Navbar logoAnimationStarted={logoAnimationStarted} />
+      </header>
 
       <main className="flex-grow">
         <Outlet />

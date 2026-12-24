@@ -34,6 +34,7 @@ const { getItemsCount } = useCart();
   const navigate = useNavigate();
 
   const [focusedIndex, setFocusedIndex] = useState(null);
+  const [hoveredIndex, setHoveredIndex] = useState(null);
 
   // Menu compte
   const [showMenu, setShowMenu] = useState(false);
@@ -152,7 +153,7 @@ const { getItemsCount } = useCart();
   ];
 
   return (
-    <nav className="w-full bg-white shadow-sm sticky top-0 z-50 py-2.5">
+    <nav className="w-full bg-white py-2.5 shadow-sm md:py-2">
 
       {/* =========================================
           NAVBAR PRINCIPALE
@@ -210,7 +211,11 @@ const { getItemsCount } = useCart();
               <NavLink
                 key={item.to}
                 to={item.to}
-                onMouseEnter={() => prefetchRoute(item.to)}
+                onMouseEnter={() => {
+                  prefetchRoute(item.to);
+                  setHoveredIndex(i);
+                }}
+                onMouseLeave={() => setHoveredIndex(null)}
                 onFocus={() => setFocusedIndex(i)}
                 onBlur={() => setFocusedIndex(null)}
                 className="relative inline-flex focus:outline-none focus-visible:ring-2 focus-visible:ring-velora-gold/30 focus-visible:ring-offset-2 focus-visible:ring-offset-white rounded-full"
@@ -218,8 +223,9 @@ const { getItemsCount } = useCart();
               >
                 {({ isActive }) => {
                   const shouldShowAnimation =
+                    hoveredIndex === i ||
                     focusedIndex === i ||
-                    (focusedIndex === null && isActive);
+                    (hoveredIndex === null && focusedIndex === null && isActive);
 
                   return (
                     <div className="relative inline-flex items-center">
@@ -520,8 +526,8 @@ const { getItemsCount } = useCart();
               fixed
               left-0
               right-0
-              top-[60px]
-              max-h-[calc(100dvh-60px)]
+              top-[108px]
+              max-h-[calc(100dvh-108px)]
               overscroll-contain
               overflow-y-auto
               [touch-action:pan-y]
