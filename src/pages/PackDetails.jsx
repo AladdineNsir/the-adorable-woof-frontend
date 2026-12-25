@@ -270,9 +270,11 @@ export default function PackDetails() {
                   {(pack.components || []).map((item, index) => (
                     <div key={`${item.product?._id || item.product}-${index}`} className="flex items-center gap-2.5 rounded-lg border border-[#E7DED2] bg-[#FCFAF7] p-2.5">
                       <div className="flex shrink-0 gap-1.5 overflow-x-auto">
-                        {(item.product?.images?.length ? item.product.images : [item.product?.image]).filter(Boolean).map((image, imageIndex) => (
-                          <img key={`${image}-${imageIndex}`} src={resolveAssetUrl(image) || "/assets/chien2.png"} alt={item.product?.name || "Produit"} className="h-11 w-11 rounded-md object-cover sm:h-12 sm:w-12" />
-                        ))}
+                        <img
+                          src={resolveAssetUrl(item.product?.images?.[0] || item.product?.image) || "/assets/chien2.png"}
+                          alt={item.product?.name || "Produit"}
+                          className="h-11 w-11 rounded-md object-cover sm:h-12 sm:w-12"
+                        />
                       </div>
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-velora-dark">{item.product?.name || "Produit"}</p>
