@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Edit, Package, Plus, Search, Trash2, X, ToggleLeft, ToggleRight } from "lucide-react";
+import { Edit, Eye, EyeOff, Package, Plus, Search, Trash2, X, ToggleLeft, ToggleRight } from "lucide-react";
 import toast from "react-hot-toast";
 
 import AdminPageHeader from "../components/AdminPageHeader";
@@ -86,6 +86,17 @@ export default function Packs() {
     }
   };
 
+  const toggleHomeVisibility = async (pack) => {
+    const showOnHome = pack.showOnHome === false;
+    try {
+      const updated = await updatePack(pack._id, { showOnHome });
+      setPacks((prev) => prev.map((item) => (item._id === pack._id ? { ...item, ...updated } : item)));
+      toast.success(showOnHome ? "Pack affiché sur la page d'accueil." : "Pack masqué de la page d'accueil.");
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Impossible de modifier la visibilité sur la page d'accueil.");
+    }
+  };
+
   return (
     <>
       <AdminPageHeader
@@ -144,11 +155,11 @@ export default function Packs() {
             </div>
           ) : (
             <>
-            <div className="md:hidden space-y-3">
+            <div className="2xl:hidden space-y-3">
               {paginatedPacks.map((pack) => (
-                <article key={pack._id} className="rounded-2xl border border-[#E7DED2] bg-white p-4 shadow-[0_8px_22px_rgba(17,17,17,0.04)]">
+                <article key={pack._id} className="rounded-2xl border border-[#E7DED2] bg-white p-4 shadow-[0_8px_22px_rgba(17,17,17,0.04)] lg:grid lg:grid-cols-[minmax(150px,1.15fr)_minmax(85px,.6fr)_minmax(140px,1fr)_auto] lg:items-center lg:gap-3">
                   <div className="flex items-start gap-3">
-                    {pack.image ? <img src={pack.image} alt={pack.name} className="h-16 w-16 shrink-0 rounded-xl object-cover" /> : <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[#F8F3ED] text-[#C96A26]"><Package size={20} /></div>}
+                    {pack.image ? <img src={pack.image} alt={pack.name} className="h-16 w-16 shrink-0 rounded-xl object-cover lg:h-12 lg:w-12" /> : <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[#F8F3ED] text-[#C96A26] lg:h-12 lg:w-12"><Package size={20} /></div>}
                     <div className="min-w-0 flex-1">
                       <div className="font-semibold leading-5 text-velora-dark">{pack.name}</div>
                       <div className="mt-0.5 truncate text-xs text-velora-textGray">{pack.slug}</div>
@@ -159,39 +170,40 @@ export default function Packs() {
                     </div>
                   </div>
 
-                  <div className="mt-4 grid grid-cols-2 gap-3 border-t border-[#EFE7DC] pt-3 text-sm">
-                    <div>
+                  <div className="mt-4 grid grid-cols-2 gap-3 border-t border-[#EFE7DC] pt-3 text-sm lg:contents">
+                    <div className="lg:min-w-0">
                       <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-velora-textGray">Prix</p>
                       <p className="mt-1 font-semibold text-velora-dark">{Math.floor(Number(pack.pricePreview?.final ?? 0))} DT</p>
                       <p className="text-xs text-velora-textGray">Produits: {Math.floor(Number(pack.pricePreview?.subtotal ?? 0))} DT</p>
                     </div>
-                    <div>
+                    <div className="lg:min-w-0">
                       <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-velora-textGray">Stock</p>
-                      <p className="mt-1 leading-5 text-velora-dark">{pack.compatibleSizes?.length ? pack.compatibleSizes.map((size) => `${size}: ${pack.stockPreview?.[size] ?? 0}`).join(" / ") : "Aucune taille commune"}</p>
+                      <p className="mt-1 leading-5 text-velora-dark">{Number(pack.stock || 0)} pack(s) disponibles avec les tailles par défaut</p>
                     </div>
                   </div>
 
-                  <div className="mt-3 flex justify-end gap-2 border-t border-[#EFE7DC] pt-3">
+                  <div className="mt-3 flex justify-end gap-2 border-t border-[#EFE7DC] pt-3 lg:mt-0 lg:border-0 lg:pt-0">
                     <Link to={`/admin/packs/edit/${pack._id}`} className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E7DED2] bg-white text-[#8D8176]" aria-label="Modifier le pack"><Edit size={16} strokeWidth={1.8} /></Link>
                     <button type="button" onClick={() => toggleActive(pack)} className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E7DED2] bg-white text-[#8D8176]" aria-label={pack.isActive ? "Désactiver" : "Activer"}>{pack.isActive ? <ToggleRight size={16} strokeWidth={1.8} /> : <ToggleLeft size={16} strokeWidth={1.8} />}</button>
+                    <button type="button" onClick={() => toggleHomeVisibility(pack)} title={pack.showOnHome === false ? "Afficher sur la page d'accueil" : "Masquer de la page d'accueil"} className={`flex h-9 w-9 items-center justify-center rounded-lg border bg-white ${pack.showOnHome === false ? "border-[#E7DED2] text-[#8D8176]" : "border-[#C96A26] text-[#C96A26]"}`} aria-label={pack.showOnHome === false ? "Afficher sur la page d'accueil" : "Masquer de la page d'accueil"}>{pack.showOnHome === false ? <EyeOff size={16} strokeWidth={1.8} /> : <Eye size={16} strokeWidth={1.8} />}</button>
                     <button type="button" onClick={() => { setSelectedPack(pack); setDeleteOpen(true); }} className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E7DED2] bg-white text-[#8D8176]" aria-label="Supprimer le pack"><Trash2 size={16} strokeWidth={1.8} /></button>
                   </div>
                 </article>
               ))}
             </div>
 
-            <div className="hidden overflow-hidden rounded-2xl border border-[#E7DED2] bg-white shadow-[0_10px_30px_rgba(17,17,17,0.04)] md:block">
+            <div className="hidden overflow-hidden rounded-2xl border border-[#E7DED2] bg-white shadow-[0_10px_30px_rgba(17,17,17,0.04)] 2xl:block">
               <div className="overflow-x-auto">
-                <table className="min-w-full text-left text-sm">
+                <table className="min-w-[1080px] text-left text-sm">
                   <thead className="bg-[#FCFAF7] text-[#6D5E53]">
                     <tr>
-                      <th className="px-4 py-3 font-semibold">Nom</th>
-                      <th className="hidden px-4 py-3 font-semibold md:table-cell">Produits</th>
-                      <th className="px-4 py-3 font-semibold">Prix</th>
-                      <th className="px-4 py-3 font-semibold">Réduction</th>
-                      <th className="px-4 py-3 font-semibold">Stock</th>
-                      <th className="px-4 py-3 font-semibold">Statut</th>
-                      <th className="px-4 py-3 font-semibold text-right">Actions</th>
+                      <th className="min-w-[200px] px-4 py-3 font-semibold">Nom</th>
+                      <th className="hidden min-w-[190px] px-4 py-3 font-semibold md:table-cell">Produits</th>
+                      <th className="min-w-[130px] px-4 py-3 font-semibold">Prix</th>
+                      <th className="min-w-[110px] px-4 py-3 font-semibold">Réduction</th>
+                      <th className="min-w-[170px] px-4 py-3 font-semibold">Stock</th>
+                      <th className="min-w-[100px] px-4 py-3 font-semibold">Statut</th>
+                      <th className="min-w-[180px] px-4 py-3 font-semibold text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -199,8 +211,8 @@ export default function Packs() {
                       <tr key={pack._id} className="border-t border-[#EFE7DC] align-top">
                         <td className="px-4 py-4">
                           <div className="flex items-center gap-3">
-                            {pack.image ? <img src={pack.image} alt={pack.name} className="h-12 w-12 rounded-lg object-cover" /> : <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-[#F8F3ED] text-[#C96A26]"><Package size={18} /></div>}
-                            <div>
+                            {pack.image ? <img src={pack.image} alt={pack.name} className="h-12 w-12 shrink-0 rounded-lg object-cover" /> : <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#F8F3ED] text-[#C96A26]"><Package size={18} /></div>}
+                            <div className="min-w-0">
                               <div className="font-semibold text-velora-dark">{pack.name}</div>
                               <div className="text-xs text-velora-textGray">{pack.slug}</div>
                             </div>
@@ -217,7 +229,7 @@ export default function Packs() {
                           {pack.discountType === "percentage" ? `${Math.floor(Number(pack.discountValue || 0))}%` : pack.discountType === "fixed" ? `${pack.discountValue || 0} DT` : "Aucune"}
                         </td>
                         <td className="px-4 py-4 text-velora-textGray">
-                          {pack.compatibleSizes?.length ? pack.compatibleSizes.map((size) => `${size}: ${pack.stockPreview?.[size] ?? 0}`).join(" / ") : "Aucune taille commune"}
+                          {Number(pack.stock || 0)} pack(s) disponibles avec les tailles par défaut
                         </td>
                         <td className="px-4 py-4"><StatusBadge active={pack.isActive} /></td>
                         <td className="px-4 py-4">
@@ -236,6 +248,15 @@ export default function Packs() {
                               aria-label={pack.isActive ? "Désactiver" : "Activer"}
                             >
                               {pack.isActive ? <ToggleRight size={16} strokeWidth={1.8} /> : <ToggleLeft size={16} strokeWidth={1.8} />}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => toggleHomeVisibility(pack)}
+                              title={pack.showOnHome === false ? "Afficher sur la page d'accueil" : "Masquer de la page d'accueil"}
+                              className={`flex h-9 w-9 items-center justify-center rounded-lg border bg-white transition-all duration-200 hover:bg-[#FFF7EE] ${pack.showOnHome === false ? "border-[#E7DED2] text-[#8D8176] hover:border-[#C96A26] hover:text-[#C96A26]" : "border-[#C96A26] text-[#C96A26]"}`}
+                              aria-label={pack.showOnHome === false ? "Afficher sur la page d'accueil" : "Masquer de la page d'accueil"}
+                            >
+                              {pack.showOnHome === false ? <EyeOff size={16} strokeWidth={1.8} /> : <Eye size={16} strokeWidth={1.8} />}
                             </button>
                             <button
                               type="button"

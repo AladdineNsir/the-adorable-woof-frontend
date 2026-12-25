@@ -183,8 +183,15 @@ export const CartProvider = ({ children }) => {
     trackAddToCart(product, quantity);
   };
 
-  const addPackToCart = (pack, size, quantity = 1) => {
-    const key = `${pack._id || pack.id}-${size}`;
+  const addPackToCart = (pack, componentSelections, quantity = 1, price) => {
+    const components = componentSelections.map((component) => ({
+      productId: component.productId,
+      productName: component.productName,
+      size: component.size || "Standard",
+      quantity: Number(component.quantity || 1),
+      hasSizeVariants: component.hasSizeVariants === true,
+    }));
+    const key = `${pack._id || pack.id}-${components.map((component) => `${component.productId}:${component.size}`).join("|")}`;
 
     setCart((prevCart) => {
       const existingItemIndex = prevCart.findIndex((item) => item.cartItemId === key && item.type === "pack");
@@ -200,15 +207,15 @@ export const CartProvider = ({ children }) => {
         {
           cartItemId: key,
           name: pack.name,
-          image: pack.image || resolveAssetUrl(pack.image),
-          price: Number(pack.pricePreview?.final || pack.price || 0),
-          selectedSize: size,
+          image: resolveAssetUrl(pack.image || pack.images?.[0]),
+          price: Number(price ?? pack.pricePreview?.final ?? pack.price ?? 0),
+          selectedSize: "Selon article",
           selectedColor: "Standard",
           quantity,
           type: "pack",
           packId: pack._id || pack.id,
           packSlug: pack.slug,
-          components: pack.components || [],
+          components,
           product: null,
           customization: { petName: "", phoneNumber: "" },
         },

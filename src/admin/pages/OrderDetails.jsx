@@ -192,11 +192,23 @@ export default function OrderDetails() {
           <tbody>
             {order.orderItems?.map((item, index) => (
               <tr key={`${item.product || item.pack || item.name}-${index}`}>
-                <td>{item.name || "Produit"}</td>
+                <td>
+                  {item.name || "Produit"}
+                  {item.type === "pack" && item.components?.length > 0 && (
+                    <ul className="mt-1 text-xs text-velora-textGray">
+                      {item.components.map((component, componentIndex) => (
+                        <li key={`${component.productId}-${componentIndex}`}>
+                          {component.productName}: {component.hasSizeVariants || (component.hasSizeVariants === undefined && component.size && component.size !== "Standard") ? component.size || "-" : "Sans taille"}
+                          {Number(component.quantity) > 1 ? ` × ${component.quantity}` : ""}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </td>
                 {showVariantColumns && (
                   <>
-                    <td>{isToyItem(item) ? "" : item.selectedSize || "-"}</td>
-                    <td>{isToyItem(item) ? "" : item.selectedColor || "-"}</td>
+                    <td>{isToyItem(item) ? "" : item.type === "pack" ? "Voir détail" : item.selectedSize || "-"}</td>
+                    <td>{isToyItem(item) || item.type === "pack" ? "" : item.selectedColor || "-"}</td>
                   </>
                 )}
                 <td className="print-number">{item.quantity || 0}</td>
@@ -289,7 +301,16 @@ export default function OrderDetails() {
                       <p className="truncate font-semibold text-velora-dark">{item.name}</p>
                     <div className="mt-2 flex flex-wrap gap-2 text-xs text-velora-textGray">
                       <span>Quantité: {item.quantity}</span>
-                      {!isToyItem(item) && (
+                      {item.type === "pack" ? (
+                        <div className="mt-2 space-y-1 text-xs text-velora-textGray">
+                          {(item.components || []).map((component, componentIndex) => (
+                            <p key={`${component.productId}-${componentIndex}`}>
+                              {component.productName}: {component.hasSizeVariants || (component.hasSizeVariants === undefined && component.size && component.size !== "Standard") ? component.size || "-" : "Sans taille"}
+                              {Number(component.quantity) > 1 ? ` × ${component.quantity}` : ""}
+                            </p>
+                          ))}
+                        </div>
+                      ) : !isToyItem(item) && (
                         <>
                           <span>Taille: {item.selectedSize || "-"}</span>
                           <span>Couleur: {item.selectedColor || "-"}</span>

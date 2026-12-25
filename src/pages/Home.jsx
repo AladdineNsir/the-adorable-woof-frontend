@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 
 import ValuesSection from "../components/ValuesSection";
+import PackDiscountBadge from "../components/PackDiscountBadge";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import { buildResponsiveImageSet, resolveAssetUrl } from "../config/api";
 import { trackClick } from "../analytics/analytics";
@@ -103,11 +104,12 @@ export default function Home({ introActive = false }) {
         ? packs.filter(
             (pack) =>
               String(pack._id || pack.slug) === String(selectedFeaturedPack)
+              && pack.showOnHome !== false
               && pack.available !== false
               && Number(pack.stock ?? 0) > 0
           )
         : packs.filter(
-            (pack) => pack.available !== false && Number(pack.stock ?? 0) > 0
+            (pack) => pack.showOnHome !== false && pack.available !== false && Number(pack.stock ?? 0) > 0
           );
 
   useEffect(() => {
@@ -319,8 +321,7 @@ export default function Home({ introActive = false }) {
 
           const componentNames = (pack.components || [])
             .map((component) => component.product?.name)
-            .filter(Boolean)
-            .join(" + ");
+            .filter(Boolean);
 
           const packColorSwatches = (pack.components || [])
             .flatMap((component) => component.product?.colors || [])
@@ -355,14 +356,10 @@ export default function Home({ introActive = false }) {
                   transition-all duration-300
                   hover:-translate-y-1
                   hover:shadow-[0_18px_42px_rgba(77,54,35,0.14)]
-                  sm:min-h-[370px]
+                  sm:min-h-[390px]
                 "
               >
-                {discountPercentage > 0 && (
-                  <span className="absolute left-4 top-4 z-20 rounded-md bg-[#9B2C2C] px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.12em] text-white shadow-sm sm:left-auto sm:right-4">
-                    -{discountPercentage} %
-                  </span>
-                )}
+                <PackDiscountBadge pack={pack} />
 
                 {/* =====================================================
                     IMAGE
@@ -373,7 +370,7 @@ export default function Home({ introActive = false }) {
                     w-full
                     overflow-hidden
                     sm:absolute sm:inset-y-0 sm:right-0 sm:h-auto
-                    sm:w-[58%]
+                    sm:w-[55%]
                   "
                 >
                   <img
@@ -438,10 +435,11 @@ export default function Home({ introActive = false }) {
                     flex-col
                     justify-between
                     p-5
-                    sm:min-h-[370px]
-                    sm:max-w-[58%]
+                    sm:min-h-[390px]
+                    sm:max-w-[54%]
                     sm:p-8
                     lg:p-10
+                    lg:max-w-[48%]
                   "
                 >
 
@@ -466,65 +464,59 @@ export default function Home({ introActive = false }) {
                       <span className="h-px w-10 bg-velora-gold sm:w-14" />
                     </div>
 
+                    {/* DISCOUNT */}
+                    {discountPercentage > 0 && (
+                      <div className="mt-3">
+                        <span className="inline-flex items-center rounded-md border border-[#B8D7C7] bg-[#EEF9F1] px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.12em] text-[#27865D]">
+                          Économie de {discountPercentage}%
+                        </span>
+                      </div>
+                    )}
+
                     {/* TITLE */}
                     <h6
   className="
-    mt-4
+    mt-3
     max-w-2xl
     font-premium
-    text-2xl
-    leading-[0.98]
+    text-3xl
+    leading-[1.02]
     text-velora-dark
-    sm:text-3xl
-    lg:text-4xl
+    sm:text-4xl
+    lg:text-5xl
   "
 >
   {pack.name}
 </h6>
 
-                    {/* DISCOUNT */}
-                    {discountPercentage > 0 && (
-                      <div className="mt-3 flex items-baseline gap-2 whitespace-nowrap">
-                        <span className="text-sm text-[#9B2C2C] sm:text-base">
-                          Remise exclusive
-                        </span>
-
-                        <span className="text-sm font-bold text-[#9B2C2C] sm:text-base">
-                          -{discountPercentage} %
-                        </span>
-                      </div>
-                    )}
-
                     {/* COMPONENTS */}
-                    <p
-                      className="
-                        mt-4
-                        max-w-xl
-                        text-sm
-                        leading-6
-                        text-velora-dark
-                        sm:text-base
-                        lg:text-lg
-                      "
-                    >
-                      {componentNames || "Harnais + Collier + Laisse"}
-                    </p>
+                    <div className="mt-3 flex max-w-xl flex-wrap items-center gap-2">
+                      {(componentNames.length ? componentNames : ["Harnais", "Collier", "Laisse"]).map((name, componentIndex) => (
+                        <span
+                          key={`${name}-${componentIndex}`}
+                          className="inline-flex items-center rounded-md border border-[#E8C4AA] bg-[#FFF7EE] px-2 py-1 text-[10px] font-medium leading-4 text-[#C95318] sm:text-[11px]"
+                        >
+                          {name}
+                        </span>
+                      ))}
+                    </div>
 
                     {/* DESCRIPTION */}
-                    <p
-                      className="
-                        mt-2
-                        max-w-md
-                        text-xs
-                        italic
-                        leading-5
-                        text-velora-textGray
-                        sm:text-sm
-                      "
-                    >
-                      {pack.description ||
-                        "L’essentiel pour des promenades tout en harmonie."}
-                    </p>
+                    {pack.description && (
+                      <p
+                        className="
+                          mt-2
+                          max-w-md
+                          text-xs
+                          italic
+                          leading-5
+                          text-velora-textGray
+                          sm:text-sm
+                        "
+                      >
+                        {pack.description}
+                      </p>
+                    )}
 
                     {packColorSwatches.length > 0 && (
                       <div
@@ -577,14 +569,14 @@ export default function Home({ introActive = false }) {
                     <span
                       className="
                         inline-flex
-                        min-h-11
+                        min-h-12
                         items-center
                         justify-center
                         gap-3
                         rounded-[16px]
                         bg-velora-gold
-                        px-5
-                        text-[10px]
+                        px-6
+                        text-[11px]
                         font-semibold
                         uppercase
                         tracking-[0.14em]

@@ -70,6 +70,17 @@ const formatDateTime = (date) =>
 const formatMoney = (value) =>
   `${Math.floor(Number(value || 0))} DT`;
 
+const getItemsTotal = (order) => {
+  if (order?.itemsPrice !== undefined && order?.itemsPrice !== null) {
+    return Number(order.itemsPrice || 0);
+  }
+
+  return Math.max(
+    0,
+    Number(order?.totalPrice || 0) - Number(order?.shippingPrice || 0)
+  );
+};
+
 const normalizePhoneStatus = (status) => {
   if (status === "En attente d d'appel") {
     return "En attente d'appel";
@@ -342,7 +353,7 @@ export default function Orders() {
 
     const revenue = orders.reduce(
       (sum, order) =>
-        sum + Number(order.totalPrice || 0),
+        sum + getItemsTotal(order),
       0
     );
 
@@ -1052,7 +1063,7 @@ export default function Orders() {
                                 "
                               >
                                 {formatMoney(
-                                  order.totalPrice
+                                  getItemsTotal(order)
                                 )}
                               </p>
 
@@ -1360,7 +1371,7 @@ export default function Orders() {
 
                           <p className="mt-1 text-sm font-bold text-velora-dark">
                             {formatMoney(
-                              order.totalPrice
+                              getItemsTotal(order)
                             )}
                           </p>
 

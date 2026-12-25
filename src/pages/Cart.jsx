@@ -242,6 +242,17 @@ setOrderResult(data);
                             <span className="inline-flex items-center gap-1.5 rounded-md border border-[#E7DED2] bg-[#FCFAF7] px-2 py-0.5 text-[10px] font-medium text-velora-dark">{item.colorCode && (<span className="h-2.5 w-2.5 rounded-full border border-black/10" style={{ backgroundColor: item.colorCode }} />)}Couleur: {item.selectedColor || "Standard"}</span>
                           </div>}
 
+                          {item.type === "pack" && (
+                            <ul className="mt-2 space-y-1 text-xs text-velora-textGray">
+                              {(item.components || []).map((component, index) => (
+                                <li key={`${component.productId}-${index}`}>
+                                  {component.productName} — {component.hasSizeVariants || (component.hasSizeVariants === undefined && component.size && component.size !== "Standard") ? `Taille : ${component.size}` : "Sans taille"}
+                                  {Number(component.quantity) > 1 ? ` × ${component.quantity}` : ""}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+
                           {(item.customization?.petName || item.customization?.phoneNumber) && (
                             <div className="mt-2 text-sm text-velora-textGray">
                               <span className="font-semibold text-velora-gold">Perso:</span>{' '}
@@ -263,7 +274,7 @@ setOrderResult(data);
                           <p className="mt-0.5 text-sm font-bold text-velora-dark">{formatPrice(getCartItemPrice(item) * item.quantity, item.type === "pack")}</p>
                         </div>
 
-                        <button type="button" onClick={() => { trackRemoveFromCart(item); removeFromCart(item.cartItemId); }} className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-lg border border-[#EFE7DC] text-velora-textGray transition hover:border-red-200 hover:bg-red-50 hover:text-red-500 md:static" aria-label="Supprimer l'article"><Trash2 size={14} /></button>
+                        <button type="button" onClick={() => { trackRemoveFromCart(item); removeFromCart(item.cartItemId); }} className="group absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-lg border border-[#EFE7DC] text-velora-textGray transition hover:border-red-200 hover:bg-red-50 md:static" aria-label="Supprimer l'article"><Trash2 size={14} className="transition-colors group-hover:text-red-500" /></button>
                       </div>
                     </motion.article>
                   ))}

@@ -380,6 +380,15 @@ const image = imageSource
               </div>
 
               <div className="flex min-w-0 flex-wrap gap-2 sm:mt-2">
+                  {item.type === "pack" && (item.components || []).map((component, componentIndex) => (
+                    <span
+                      key={`${component.productId}-${componentIndex}`}
+                      className="rounded-md bg-[#FCFAF7] px-2.5 py-1 text-[10px] text-velora-textGray"
+                    >
+                      {component.productName}: {component.hasSizeVariants || (component.hasSizeVariants === undefined && component.size && component.size !== "Standard") ? component.size : "Sans taille"}
+                      {Number(component.quantity) > 1 ? ` × ${component.quantity}` : ""}
+                    </span>
+                  ))}
                   {!isToyItem(item) && item.size && (
                     <span className="rounded-md bg-[#FCFAF7] px-2.5 py-1 text-[10px] text-velora-textGray">
                       Taille : {item.size}

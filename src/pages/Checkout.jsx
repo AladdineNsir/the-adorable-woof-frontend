@@ -242,6 +242,15 @@ export default function Checkout() {
                     <div className="flex-1 min-w-0">
                       <h3 className="text-sm font-semibold text-velora-dark truncate">{item.name}</h3>
                       <p className="text-xs text-velora-textGray">Qté : {item.quantity}</p>
+                      {item.type === "pack" && (
+                        <ul className="mt-1 text-[11px] text-velora-textGray">
+                          {(item.components || []).map((component, index) => (
+                            <li key={`${component.productId}-${index}`}>
+                              {component.productName} — {component.hasSizeVariants || (component.hasSizeVariants === undefined && component.size && component.size !== "Standard") ? component.size : "Sans taille"}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </div>
                     <div className="text-sm font-semibold text-velora-dark">{formatCartItemPrice(getItemPrice(item) * item.quantity, item.type === "pack")}</div>
                   </div>

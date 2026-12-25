@@ -18,6 +18,7 @@ import axios from "axios";
 import { useQuery } from "@tanstack/react-query";
 
 import ProductCard from "../components/ProductCard";
+import PackDiscountBadge from "../components/PackDiscountBadge";
 import ValuesSection from "../components/ValuesSection";
 import { API_BASE_URL, resolveAssetUrl } from "../config/api";
 import { ErrorState, PageSkeleton } from "../components/LoadingSkeleton";
@@ -226,12 +227,18 @@ const normalizeProduct = (product) => {
 
 const PackCard = ({ pack }) => {
   const price = Number(pack.pricePreview?.final ?? pack.price ?? 0);
+  const discountPercentage = pack.discountType === "percentage"
+    ? Math.floor(Number(pack.discountValue || 0))
+    : 0;
   const image = resolveAssetUrl(pack.image || pack.images?.[0]) || "/assets/chien2.png";
   const stockValue = Number(pack.stock ?? 0);
   const isPackAvailable = pack.available !== false && stockValue > 0;
   const stockStatus =
     !isPackAvailable
-      ? null
+      ? {
+          text: "Rupture de stock",
+          className: "bg-[#FDECEC] text-[#B84C47]",
+        }
       : stockValue <= 5
       ? {
           text: `Plus que ${stockValue} en stock`,
@@ -243,23 +250,23 @@ const PackCard = ({ pack }) => {
         };
 
   return (
-    <article className="group overflow-hidden rounded-[16px] border border-[#E9E0D6] bg-[#FFFDFB] shadow-[0_8px_22px_rgba(17,17,17,0.04)] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(17,17,17,0.05)]">
-      <div className="relative aspect-[4/3] overflow-hidden bg-[#F8F5F0] p-2.5">
-        <Link to={`/pack/${pack.slug || pack._id}`} className="flex h-full w-full items-center justify-center overflow-hidden rounded-[12px]">
+    <article className="group relative flex flex-col rounded-[16px] border border-[#E9E0D6] bg-white shadow-[0_8px_22px_rgba(17,17,17,0.04)] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(17,17,17,0.05)]">
+      <div className="product-image-gradient relative aspect-square overflow-hidden rounded-t-[15px] border-b border-[#E9E0D6] bg-white">
+        <Link to={`/pack/${pack.slug || pack._id}`} className="flex h-full w-full items-center justify-center overflow-hidden">
           <img
             src={image}
             alt={pack.name}
             loading="lazy"
             decoding="async"
-            className="h-full w-full rounded-[10px] object-cover transition-transform duration-500 group-hover:scale-[1.05]"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
           />
         </Link>
-
       </div>
+      {discountPercentage > 0 && <PackDiscountBadge pack={pack} placement="card" />}
 
-      <div className="space-y-2 p-2.5">
-        <div className="flex items-center justify-end gap-2">
-          <span className="text-[8px] font-semibold uppercase tracking-[0.12em] text-velora-textGray">
+      <div className="flex flex-col gap-2 px-4 py-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex cursor-default items-center rounded-md border border-[#D9D5CF] bg-white px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.12em] text-[#4E4741]">
             {pack.categories?.length
               ? pack.categories.map((category) => category.name).join(" / ")
               : pack.category === "chats"
@@ -268,45 +275,44 @@ const PackCard = ({ pack }) => {
                   ? "Chiens"
                   : "Pack"}
           </span>
+          <span className={`inline-flex h-5 w-fit items-center whitespace-nowrap rounded-full px-2 text-[8px] font-semibold ${stockStatus.className}`}>
+            {stockStatus.text}
+          </span>
         </div>
 
         <Link to={`/pack/${pack.slug || pack._id}`} className="block">
-          <h3 className="line-clamp-2 text-[12.5px] font-semibold leading-5 text-velora-dark transition-colors hover:text-velora-gold">
+          <h3 className="line-clamp-2 text-[12.5px] font-bold leading-5 text-[var(--velora-primary)]">
             {pack.name}
           </h3>
         </Link>
 
-        {pack.description && (
-          <p className="line-clamp-2 text-[10.5px] leading-5 text-velora-textGray">
-            {pack.description.length > 70 ? `${pack.description.slice(0, 70)}…` : pack.description}
-          </p>
-        )}
+        <div className="flex min-h-7 items-center overflow-hidden md:min-h-5">
+          <span className="block w-full truncate text-[9px] font-semibold text-velora-textGray">
+            {pack.description
+              ? `${pack.description.slice(0, 70)}${pack.description.length > 70 ? "…" : ""}`
+              : `${pack.components?.length || 0} articles inclus`}
+          </span>
+        </div>
 
-        <div className="flex items-end justify-between gap-2 pt-0.5">
-          <div className="min-w-0">
+        <div>
             <p className="text-[8px] font-bold uppercase tracking-[0.14em] text-velora-textGray">
               À partir de
             </p>
-            <p className="mt-1 text-[19px] font-bold leading-none text-velora-dark">
-              {Math.floor(price)}
-              <span className="ml-1 text-[11px] font-semibold">DT</span>
-            </p>
-          </div>
-
-          <Link
-            to={`/pack/${pack.slug || pack._id}`}
-            className="group/cart inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E7DED2] bg-white text-velora-dark transition-all duration-200 hover:border-velora-gold hover:bg-velora-gold hover:text-white"
-            aria-label={`Voir ${pack.name}`}
-          >
-            <ShoppingCart size={14} className="transition-transform duration-200 group-hover/cart:scale-105" />
-          </Link>
+            <div className="mt-1 flex items-center justify-between gap-2">
+              <p className="text-[19px] font-bold leading-none text-velora-dark">
+                {Math.floor(price)}
+                <span className="ml-1 text-[11px] font-semibold">DT</span>
+              </p>
+              <Link
+                to={`/pack/${pack.slug || pack._id}`}
+                className="group/cart inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E7DED2] bg-white text-[var(--velora-dark)] transition-all duration-200 hover:border-[var(--velora-primary)] hover:bg-[var(--velora-primary)] hover:text-white"
+                aria-label={`Voir ${pack.name}`}
+              >
+                <ShoppingCart size={14} className="transition-transform duration-200 group-hover/cart:scale-105" />
+              </Link>
+            </div>
         </div>
 
-        {stockStatus && (
-          <span className={`inline-flex rounded-full px-2 py-0.5 text-[8px] font-semibold ${stockStatus.className}`}>
-            {stockStatus.text}
-          </span>
-        )}
       </div>
     </article>
   );

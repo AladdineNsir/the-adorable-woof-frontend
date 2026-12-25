@@ -115,7 +115,7 @@ export default function SizeGuide() {
 
   return (
     <div className="min-h-screen bg-[#F7F3EC] pt-8 sm:pt-10 lg:pt-0 pb-0 overflow-x-hidden">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 md:px-8 lg:px-16 xl:px-16 space-y-10 lg:space-y-14">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 md:px-8 lg:px-16 xl:px-16 space-y-5 sm:space-y-6 lg:space-y-8">
         <section className="relative h-[260px] sm:h-[300px] lg:h-[320px] overflow-hidden bg-velora-cream">
   {/* Image très transparente */}
   <img
@@ -156,7 +156,7 @@ Trouvez sa taille idéale
 
 
 {/* ==================== GUIDE DES TAILLES ==================== */}
-<div className="space-y-7">
+<div className="space-y-5 sm:space-y-6">
 
   {/* ==================== CHIENS ==================== */}
   {/* <section className="space-y-3">

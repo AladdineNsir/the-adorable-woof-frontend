@@ -8,6 +8,7 @@ const API_URL = `${API_BASE_URL}/products`;
 // ==========================
 export const getProducts = async (params = {}) => {
   const { data } = await axios.get(API_URL, {
+    withCredentials: true,
     params: {
       includeInactive: true,
       ...params,
@@ -22,6 +23,7 @@ export const getProducts = async (params = {}) => {
 // ==========================
 export const getProductById = async (id) => {
   const { data } = await axios.get(`${API_URL}/${id}`, {
+    withCredentials: true,
     params: { includeInactive: true },
   });
 
