@@ -5,8 +5,11 @@ import toast from "react-hot-toast";
 
 import AdminPageHeader from "../components/AdminPageHeader";
 import {
+  createOrderReturn,
   getOrderById,
   updateDeliveryStatus,
+  updateOrderReturnRefund,
+  updateOrderReturnStatus,
   updatePhoneStatus,
 } from "../../services/orderApi";
 import { resolveAssetUrl } from "../../config/api";
@@ -24,10 +27,28 @@ const deliveryStatuses = [
   "En cours de préparation",
   "Expédié",
   "Livré",
-  "Retourné",
 ];
+const returnStatusLabels = {
+  requested: "Retour demandé",
+  in_transit: "Retour en transit",
+  received_inspected: "Reçu et inspecté",
+};
+const refundStatusLabels = {
+  pending: "En attente de décision",
+  approved: "Approuvé",
+  rejected: "Refusé",
+};
 
 const money = (value) => Math.floor(Number(value || 0));
+const getReturnRefundLimit = (order, returnCase) =>
+  Number(
+    (returnCase.items || [])
+      .reduce((total, item) => {
+        const orderItem = order.orderItems?.[item.orderItemIndex];
+        return total + Number(orderItem?.price || 0) * Number(item.quantity || 0);
+      }, 0)
+      .toFixed(2)
+  );
 const normalizePhoneStatus = (status) =>
   status === "En attente d d'appel" ? "En attente d'appel" : status;
 
@@ -50,6 +71,8 @@ export default function OrderDetails() {
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState("");
+  const [inspectionDrafts, setInspectionDrafts] = useState({});
+  const [refundDrafts, setRefundDrafts] = useState({});
 
   useEffect(() => {
     const loadOrder = async () => {
@@ -96,6 +119,158 @@ export default function OrderDetails() {
     }
   };
 
+  const requestFullReturn = async () => {
+    const alreadyRequested = new Map();
+    for (const returnCase of order.returns || []) {
+      for (const item of returnCase.items || []) {
+        const index = Number(item.orderItemIndex);
+        alreadyRequested.set(
+          index,
+          (alreadyRequested.get(index) || 0) + Number(item.quantity || 0)
+        );
+      }
+    }
+
+    const items = (order.orderItems || [])
+      .map((item, orderItemIndex) => ({
+        orderItemIndex,
+        quantity:
+          Number(item.quantity || 0) -
+          (alreadyRequested.get(orderItemIndex) || 0),
+      }))
+      .filter((item) => item.quantity > 0);
+
+    if (!items.length) {
+      toast.error("Tous les articles sont déjà associés à un retour.");
+      return;
+    }
+
+    try {
+      setSaving("return-request");
+      setOrder(await createOrderReturn(order._id, items));
+      toast.success("Demande de retour créée.");
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message ||
+          "Impossible de créer la demande de retour."
+      );
+    } finally {
+      setSaving("");
+    }
+  };
+
+  const updateReturnStatus = async (returnCase, status) => {
+    let inspectionItems;
+
+    if (status === "received_inspected") {
+      inspectionItems = (returnCase.items || []).map((returnItem) => {
+        const orderItem = order.orderItems?.[returnItem.orderItemIndex];
+        if (orderItem?.type === "pack") {
+          return {
+            orderItemIndex: returnItem.orderItemIndex,
+            components: (orderItem.components || []).map((_, componentIndex) => {
+              const key = `${returnCase._id}:${returnItem.orderItemIndex}:${componentIndex}`;
+              const value = inspectionDrafts[key];
+              return {
+                componentIndex,
+                sellableQuantity: value === "" || value === undefined
+                  ? Number.NaN
+                  : Number(value),
+              };
+            }),
+          };
+        }
+
+        const key = `${returnCase._id}:${returnItem.orderItemIndex}`;
+        const value = inspectionDrafts[key];
+        return {
+          orderItemIndex: returnItem.orderItemIndex,
+          sellableQuantity: value === "" || value === undefined
+            ? Number.NaN
+            : Number(value),
+        };
+      });
+
+      const quantities = inspectionItems.flatMap((item) => [
+        item.sellableQuantity,
+        ...(item.components || []).map(
+          (component) => component.sellableQuantity
+        ),
+      ]);
+      if (quantities.some((quantity) => !Number.isInteger(quantity) || quantity < 0)) {
+        toast.error("Saisissez le nombre d'articles vendables après inspection.");
+        return;
+      }
+    }
+
+    try {
+      setSaving(`return-${returnCase._id}`);
+      setOrder(
+        await updateOrderReturnStatus(
+          order._id,
+          returnCase._id,
+          status,
+          inspectionItems
+        )
+      );
+      toast.success("Étape du retour enregistrée.");
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message ||
+          "Impossible de mettre à jour le retour."
+      );
+    } finally {
+      setSaving("");
+    }
+  };
+
+  const setInspectionQuantity = (key, value) => {
+    setInspectionDrafts((current) => ({ ...current, [key]: value }));
+  };
+
+  const updateReturnRefund = async (returnCase, status) => {
+    const rawAmount = refundDrafts[returnCase._id] ??
+      String(getReturnRefundLimit(order, returnCase));
+    const amount = Number(rawAmount);
+    const maximum = getReturnRefundLimit(order, returnCase);
+
+    if (
+      status === "approved" &&
+      (!Number.isFinite(amount) || amount < 0 || amount > maximum)
+    ) {
+      toast.error(`Montant invalide. Maximum autorisé : ${maximum.toFixed(2)} DT.`);
+      return;
+    }
+
+    try {
+      setSaving(`refund-${returnCase._id}`);
+      setOrder(
+        await updateOrderReturnRefund(
+          order._id,
+          returnCase._id,
+          status,
+          status === "approved" ? amount : undefined
+        )
+      );
+      toast.success(
+        status === "approved"
+          ? "Remboursement approuvé dans le dossier. Effectuez le paiement séparément."
+          : "Remboursement refusé."
+      );
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message ||
+          "Impossible d'enregistrer la décision de remboursement."
+      );
+    } finally {
+      setSaving("");
+    }
+  };
+
+  const setRefundAmount = (returnId, value) => {
+    setRefundDrafts((current) => ({ ...current, [returnId]: value }));
+  };
+
   const handlePrint = () => {
     window.print();
   };
@@ -117,6 +292,22 @@ export default function OrderDetails() {
   }
 
   const showVariantColumns = order.orderItems?.some((item) => !isToyItem(item));
+  const returnQuantities = new Map();
+  for (const returnCase of order.returns || []) {
+    for (const item of returnCase.items || []) {
+      const index = Number(item.orderItemIndex);
+      returnQuantities.set(
+        index,
+        (returnQuantities.get(index) || 0) + Number(item.quantity || 0)
+      );
+    }
+  }
+  const canRequestReturn =
+    ["Expédié", "Livré"].includes(order.deliveryStatus) &&
+    (order.orderItems || []).some(
+      (item, index) =>
+        Number(item.quantity || 0) > (returnQuantities.get(index) || 0)
+    );
 
   return (
     <>
@@ -374,8 +565,240 @@ export default function OrderDetails() {
                     {status}
                   </option>
                 ))}
+                {order.deliveryStatus === "Retourné" && (
+                  <option value="Retourné" disabled>
+                    Retourné (historique)
+                  </option>
+                )}
               </select>
             </label>
+          </div>
+
+          <div className="rounded-xl border border-[#E8DED1] bg-white p-4 shadow-[0_6px_24px_rgba(17,17,17,0.035)]">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <div>
+                <h3 className="font-semibold text-velora-dark">Retours et inspection</h3>
+                <p className="mt-1 text-xs text-velora-textGray">
+                  Le stock vendable revient uniquement après réception et inspection.
+                </p>
+              </div>
+              {canRequestReturn && (
+                <button
+                  type="button"
+                  disabled={Boolean(saving)}
+                  onClick={requestFullReturn}
+                  className="rounded-lg border border-[#C96A26] px-3 py-2 text-xs font-semibold text-[#C96A26] disabled:opacity-50"
+                >
+                  Demander retour complet
+                </button>
+              )}
+            </div>
+
+            {(order.returns || []).length ? (
+              <div className="space-y-4">
+                {(order.returns || []).map((returnCase) => (
+                  <div
+                    key={returnCase._id}
+                    className="rounded-lg border border-[#EFE7DC] bg-[#FCFAF7] p-3"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-sm font-semibold text-velora-dark">
+                        {returnStatusLabels[returnCase.status] || "Retour"}
+                      </p>
+                      {returnCase.status === "requested" && (
+                        <button
+                          type="button"
+                          disabled={Boolean(saving)}
+                          onClick={() =>
+                            updateReturnStatus(returnCase, "in_transit")
+                          }
+                          className="rounded-md bg-velora-gold px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
+                        >
+                          Confirmer l’expédition retour
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="mt-3 space-y-3">
+                      {(returnCase.items || []).map((returnItem) => {
+                        const orderItem =
+                          order.orderItems?.[returnItem.orderItemIndex];
+                        if (!orderItem) return null;
+
+                        return (
+                          <div
+                            key={returnItem.orderItemIndex}
+                            className="border-t border-[#EFE7DC] pt-3"
+                          >
+                            <p className="text-xs font-semibold text-velora-dark">
+                              {orderItem.name} — {returnItem.quantity} à retourner
+                            </p>
+
+                            {orderItem.type === "pack" ? (
+                              <div className="mt-2 space-y-2 pl-3">
+                                {(orderItem.components || []).map(
+                                  (component, componentIndex) => {
+                                    const inspectedComponent =
+                                      returnItem.components?.find(
+                                        (entry) =>
+                                          entry.componentIndex === componentIndex
+                                      );
+                                    const maximum =
+                                      Number(component.quantity || 1) *
+                                      Number(returnItem.quantity);
+                                    const key = `${returnCase._id}:${returnItem.orderItemIndex}:${componentIndex}`;
+
+                                    return (
+                                      <div
+                                        key={`${component.productId}-${componentIndex}`}
+                                        className="flex flex-wrap items-center justify-between gap-2 text-xs"
+                                      >
+                                        <span>
+                                          {component.productName || "Composant"} × {maximum}
+                                          {returnCase.status === "received_inspected" &&
+                                            ` · Vendable ${inspectedComponent?.sellableQuantity || 0} / Endommagé ${maximum - Number(inspectedComponent?.sellableQuantity || 0)}`}
+                                        </span>
+                                        {returnCase.status === "in_transit" && (
+                                          <label className="flex items-center gap-2">
+                                            Vendable
+                                            <input
+                                              type="number"
+                                              min="0"
+                                              max={maximum}
+                                              step="1"
+                                              value={inspectionDrafts[key] ?? ""}
+                                              onChange={(event) =>
+                                                setInspectionQuantity(
+                                                  key,
+                                                  event.target.value
+                                                )
+                                              }
+                                              className="w-20 rounded border border-[#E7DED2] bg-white px-2 py-1"
+                                            />
+                                          </label>
+                                        )}
+                                      </div>
+                                    );
+                                  }
+                                )}
+                              </div>
+                            ) : (
+                              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                                {returnCase.status === "received_inspected" ? (
+                                  <span>
+                                    Vendable {returnItem.sellableQuantity || 0} /
+                                    {" "}Endommagé {Number(returnItem.quantity) - Number(returnItem.sellableQuantity || 0)}
+                                  </span>
+                                ) : (
+                                  <span>Produit individuel</span>
+                                )}
+                                {returnCase.status === "in_transit" && (
+                                  <label className="flex items-center gap-2">
+                                    Vendable
+                                    <input
+                                      type="number"
+                                      min="0"
+                                      max={returnItem.quantity}
+                                      step="1"
+                                      value={
+                                        inspectionDrafts[
+                                          `${returnCase._id}:${returnItem.orderItemIndex}`
+                                        ] ?? ""
+                                      }
+                                      onChange={(event) =>
+                                        setInspectionQuantity(
+                                          `${returnCase._id}:${returnItem.orderItemIndex}`,
+                                          event.target.value
+                                        )
+                                      }
+                                      className="w-20 rounded border border-[#E7DED2] bg-white px-2 py-1"
+                                    />
+                                  </label>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {returnCase.status === "in_transit" && (
+                      <button
+                        type="button"
+                        disabled={Boolean(saving)}
+                        onClick={() =>
+                          updateReturnStatus(returnCase, "received_inspected")
+                        }
+                        className="mt-4 rounded-md bg-velora-gold px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                      >
+                        Enregistrer l’inspection
+                      </button>
+                    )}
+
+                    {returnCase.status === "received_inspected" && (
+                      <div className="mt-4 border-t border-[#EFE7DC] pt-3">
+                        <p className="text-xs font-semibold text-velora-dark">
+                          Remboursement :{" "}
+                          {refundStatusLabels[returnCase.refundStatus || "pending"]}
+                          {returnCase.refundStatus === "approved" &&
+                            ` · ${Number(returnCase.refundAmount || 0).toFixed(2)} DT`}
+                        </p>
+                        {(!returnCase.refundStatus ||
+                          returnCase.refundStatus === "pending") && (
+                          <div className="mt-2 flex flex-wrap items-end gap-2">
+                            <label className="text-xs">
+                              Montant autorisé (maximum{" "}
+                              {getReturnRefundLimit(order, returnCase).toFixed(2)} DT)
+                              <input
+                                type="number"
+                                min="0"
+                                max={getReturnRefundLimit(order, returnCase)}
+                                step="0.01"
+                                value={
+                                  refundDrafts[returnCase._id] ??
+                                  String(getReturnRefundLimit(order, returnCase))
+                                }
+                                onChange={(event) =>
+                                  setRefundAmount(
+                                    returnCase._id,
+                                    event.target.value
+                                  )
+                                }
+                                className="mt-1 block w-36 rounded border border-[#E7DED2] bg-white px-2 py-1.5"
+                              />
+                            </label>
+                            <button
+                              type="button"
+                              disabled={Boolean(saving)}
+                              onClick={() =>
+                                updateReturnRefund(returnCase, "approved")
+                              }
+                              className="rounded-md bg-emerald-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                            >
+                              Approuver
+                            </button>
+                            <button
+                              type="button"
+                              disabled={Boolean(saving)}
+                              onClick={() =>
+                                updateReturnRefund(returnCase, "rejected")
+                              }
+                              className="rounded-md border border-red-300 px-3 py-2 text-xs font-semibold text-red-700 disabled:opacity-50"
+                            >
+                              Refuser
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-velora-textGray">
+                Aucun retour demandé pour cette commande.
+              </p>
+            )}
           </div>
 
           <div className="rounded-xl border border-[#E8DED1] bg-white p-4 shadow-[0_6px_24px_rgba(17,17,17,0.035)]">

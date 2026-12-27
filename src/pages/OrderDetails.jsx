@@ -19,6 +19,12 @@ import Navbar from "../components/Navbar";
 import { getOrderById } from "../services/orderApi";
 import { resolveAssetUrl } from "../config/api";
 import { isToyItem } from "../utils/productType";
+import {
+  getCustomerOrderStatus,
+  getCustomerOrderStatusTone,
+  getRefundStatusLabel,
+  getReturnStatusLabel,
+} from "../utils/customerOrderStatus";
 
 /* =========================================================
    HELPERS
@@ -112,14 +118,19 @@ function InfoItem({ icon: Icon, label, value }) {
 
 function OrderTimeline({ order }) {
   const delivered = order.deliveryStatus === "Livré";
+  const returnCases = Array.isArray(order.returns) ? order.returns : [];
+  const hasReturn = returnCases.length > 0;
+  const legacyReturned =
+    order.deliveryStatus === "Retourné" && !hasReturn;
 
- const phoneStatus = order.phoneVerificationStatus || "En attente d'appel";
+  const phoneStatus =
+    order.phoneVerificationStatus || "En attente d'appel";
 
-const confirmationActive =
-  phoneStatus === "Confirmé au téléphone";
+  const confirmationActive =
+    phoneStatus === "Confirmé au téléphone";
 
-const confirmationCancelled =
-  phoneStatus === "Annulé au téléphone";
+  const confirmationCancelled =
+    phoneStatus === "Annulé au téléphone";
 
 const steps = [
   {
@@ -152,11 +163,26 @@ const steps = [
     label: "Livraison",
     description: delivered
       ? "Commande livrée"
+      : hasReturn
+      ? "Commande prise en charge pour retour"
+      : legacyReturned
+      ? "Retour historique"
       : order.deliveryStatus || "En attente",
     icon: Truck,
-    active: delivered,
-    statusText: delivered ? "Livré" : "En attente",
-    statusType: delivered ? "success" : "pending",
+    active: delivered || hasReturn || legacyReturned,
+    statusText: delivered
+      ? "Livré"
+      : hasReturn
+      ? "Retour en cours"
+      : legacyReturned
+      ? "Retour historique"
+      : "En attente",
+    statusType:
+      hasReturn || legacyReturned
+        ? "info"
+        : delivered
+        ? "success"
+        : "pending",
   },
 ];
 
@@ -220,6 +246,8 @@ const steps = [
   className={`mt-1 text-[11px] ${
     step.statusType === "success"
       ? "text-green-600"
+      : step.statusType === "info"
+      ? "text-blue-600"
       : step.statusType === "cancelled"
       ? "text-red-500"
       : "text-velora-textGray"
@@ -235,6 +263,89 @@ const steps = [
         </div>
       </div>
     </div>
+  );
+}
+
+function OrderReturns({ order }) {
+  const returns = Array.isArray(order.returns) ? order.returns : [];
+  const hasLegacyReturn =
+    order.deliveryStatus === "Retourné" && returns.length === 0;
+
+  if (!returns.length && !hasLegacyReturn) return null;
+
+  return (
+    <section className="rounded-xl border border-[#E8DED1] bg-white">
+      <div className="border-b border-[#EFE7DC] px-5 py-4 sm:px-6">
+        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#C96A26]">
+          Retours
+        </p>
+        <h2 className="mt-2 font-premium text-xl font-bold text-velora-dark sm:text-2xl">
+          Suivi du retour
+        </h2>
+      </div>
+
+      <div className="space-y-4 p-5 sm:p-6">
+        {hasLegacyReturn && (
+          <p className="rounded-lg bg-[#FCFAF7] p-4 text-sm leading-6 text-velora-textGray">
+            Cette commande a été marquée comme retournée avant la mise en place
+            du suivi détaillé. Les étapes historiques du retour ne sont pas
+            disponibles.
+          </p>
+        )}
+
+        {returns.map((returnCase, index) => {
+          const tone =
+            returnCase.status === "received_inspected" ? "success" : "info";
+
+          return (
+            <article
+              key={returnCase._id || `${returnCase.status}-${index}`}
+              className="rounded-lg border border-[#EFE7DC] p-4"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h3 className="text-sm font-semibold text-velora-dark">
+                  Demande de retour {returns.length > 1 ? `#${index + 1}` : ""}
+                </h3>
+                <StatusBadge type={tone}>
+                  {getReturnStatusLabel(returnCase.status)}
+                </StatusBadge>
+              </div>
+
+              <ul className="mt-3 space-y-1 text-sm text-velora-textGray">
+                {(returnCase.items || []).map((returnItem, itemIndex) => {
+                  const orderItem = order.orderItems?.[returnItem.orderItemIndex];
+                  return (
+                    <li key={`${returnItem.orderItemIndex}-${itemIndex}`}>
+                      {orderItem?.name || "Article"} × {returnItem.quantity}
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <p className="mt-3 text-xs text-velora-textGray">
+                {returnCase.receivedAt
+                  ? `Réception et inspection : ${formatDate(returnCase.receivedAt)}`
+                  : returnCase.inTransitAt
+                  ? `Mise en transit : ${formatDate(returnCase.inTransitAt)}`
+                  : returnCase.requestedAt
+                  ? `Demande : ${formatDate(returnCase.requestedAt)}`
+                  : "Date du retour inconnue"}
+              </p>
+
+              {returnCase.status === "received_inspected" && (
+                <p className="mt-2 text-sm font-medium text-velora-dark">
+                  {getRefundStatusLabel(returnCase.refundStatus)}
+                  {returnCase.refundStatus === "approved" &&
+                    returnCase.refundAmount !== null &&
+                    returnCase.refundAmount !== undefined &&
+                    ` — ${Number(returnCase.refundAmount).toFixed(2)} DT`}
+                </p>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 
@@ -637,9 +748,6 @@ export default function OrderDetails() {
 
   const itemCount = order.orderItems?.length || 0;
 
-  const delivered =
-    order.deliveryStatus === "Livré";
-
   return (
     <>
       <Navbar />
@@ -708,14 +816,8 @@ export default function OrderDetails() {
                   </p>
                 </div>
 
-                <StatusBadge
-                  type={delivered ? "success" : "warning"}
-                >
-                  {getStatusLabel(
-                    order.deliveryStatus ||
-                      order.phoneVerificationStatus ||
-                      "En cours"
-                  )}
+                <StatusBadge type={getCustomerOrderStatusTone(order)}>
+                  {getStatusLabel(getCustomerOrderStatus(order))}
                 </StatusBadge>
               </div>
             </div>
@@ -737,7 +839,7 @@ export default function OrderDetails() {
             >
               <OrderTimeline order={order} />
 
-          
+              <OrderReturns order={order} />
 
               <OrderItems
                 items={order.orderItems || []}

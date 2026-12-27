@@ -21,6 +21,7 @@ import Navbar from "../components/Navbar";
 import { useAuth } from "../context/AuthContext";
 import { getMyOrders } from "../services/orderApi";
 import { trackPurchase } from "../analytics/analytics";
+import { getCustomerOrderStatus } from "../utils/customerOrderStatus";
 
 const ORDERS_PER_PAGE = 5;
 
@@ -470,8 +471,7 @@ function OrderCard({ order }) {
 
   const itemsCount = order.orderItems?.length || 0;
 
-  const status =
-    order.phoneVerificationStatus || "En attente d'appel";
+  const status = getCustomerOrderStatus(order);
 
   return (
     <motion.article

@@ -86,4 +86,44 @@ export const updateDeliveryStatus = async (id, status) => {
   return data;
 };
 
+export const createOrderReturn = async (id, items) => {
+  const { data } = await axios.post(
+    `${API_URL}/${id}/returns`,
+    { items },
+    authHeaders()
+  );
+
+  return data;
+};
+
+export const updateOrderReturnStatus = async (
+  id,
+  returnId,
+  status,
+  inspectionItems
+) => {
+  const { data } = await axios.put(
+    `${API_URL}/${id}/returns/${returnId}/status`,
+    { status, inspectionItems },
+    authHeaders()
+  );
+
+  return data;
+};
+
+export const updateOrderReturnRefund = async (
+  id,
+  returnId,
+  status,
+  amount
+) => {
+  const { data } = await axios.put(
+    `${API_URL}/${id}/returns/${returnId}/refund`,
+    { status, amount },
+    authHeaders()
+  );
+
+  return data;
+};
+
 export const updateOrderStatus = updateDeliveryStatus;
